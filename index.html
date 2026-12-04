@@ -185,6 +185,7 @@ body[data-view="startScreen"] .footer{margin:0;}
 body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}.account-bottom button{min-height:42px}
 
 .gift-links{border:0;padding:0;margin:22px 0 12px;min-width:0}.gift-links legend{padding:0;font-weight:750;font-size:15px}.gift-links .notice{margin:6px 0 12px}.link-row{display:flex;gap:8px;align-items:center;margin:8px 0}.link-row input{font:inherit;color:var(--ink);background:#fff;border:1px solid #23194b26;border-radius:13px;padding:12px;min-width:0;flex:1;width:100%;font-size:14px}.link-row input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.remove-link{min-height:44px;min-width:44px;padding:8px;font-size:20px;line-height:1}.add-link{min-height:42px;padding:9px 14px;font-size:13px}.no-links{display:flex;align-items:center;gap:9px;margin:14px 0;font-size:14px;color:var(--ink-soft);cursor:pointer}.no-links input{width:18px;height:18px;accent-color:#72568b}.result-links{display:grid;gap:8px;margin-top:14px}.result-links a{display:block;border:1px solid #e2aa4355;border-radius:12px;background:#fff;padding:10px 12px;color:var(--ink);font-size:14px;font-weight:650;overflow-wrap:anywhere;text-decoration:none}.result-links a:hover{text-decoration:underline}.wish-card #recipientWish{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(16px,3.3vw,22px);margin:0}.link-host{display:block;font-weight:400;font-size:12px;color:var(--ink-soft)}
+.remember-session{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-soft);line-height:1.4}.remember-session input{width:17px!important;height:17px!important;min-height:0!important;accent-color:var(--ink);flex-shrink:0}.account-navigation{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.account-navigation button{padding:10px 14px}.saved-gift{color:#246848;font-weight:700;font-size:13px;margin:0 0 16px}.home-status{margin:10px auto 0;max-width:400px;font-size:13px;color:#8c3651}@media(max-width:480px){.account-bottom{flex-wrap:wrap}.account-navigation{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -213,20 +214,30 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
   </section>
 
   <section class="card reveal" id="startScreen">
-    <p class="winter-kicker">Новогодняя встреча · 7 «А»</p>
+    <svg class="winter-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+      <circle cx="80" cy="80" r="72" stroke="#B58B42" stroke-opacity=".28" stroke-dasharray="2 6"/>
+      <circle cx="80" cy="80" r="59" fill="#E2AA43" fill-opacity=".055" stroke="#B58B42" stroke-opacity=".2"/>
+      <g stroke="#C69843" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="42" y="75" width="76" height="48" rx="4" fill="#302350"/>
+        <rect x="37" y="60" width="86" height="16" rx="4" fill="#51416F"/>
+        <path d="M74 60V123M86 60V123M80 60C51 60 43 38 56 35C69 32 80 60 80 60ZM80 60C109 60 117 38 104 35C91 32 80 60 80 60Z"/>
+        <path d="M25 43v12m-6-6h12M130 27v14m-7-7h14M130 103v10m-5-5h10" stroke-width="1.5"/>
+      </g><circle cx="37" cy="116" r="2" fill="#C69843"/><circle cx="113" cy="17" r="1.5" fill="#C69843"/>
+    </svg>
+    <p class="winter-kicker">А-Статус · Новый год 2027</p>
     <h1>Тайный Санта</h1>
-    <p class="winter-subtitle">Выбери свой подарок заранее.<br>Узнай, для кого станешь Тайным Сантой, в классе.</p>
+    <p class="winter-subtitle">Двенадцать участников. Двенадцать подарков.<br>И ни одного раскрытого секрета.</p>
     <div class="winter-divider" aria-hidden="true">✦</div>
     <p class="hint" id="startHint" hidden></p>
     <button class="primary" id="startButton" type="button">Начать жеребьёвку</button>
-    <button class="secondary account-link" id="accountButton" type="button">Личный кабинет · Мой подарок</button>
+    <button class="secondary account-link" id="accountButton" type="button">Личный кабинет · Мой подарок</button><p class="home-status" id="homeStatus" role="status" hidden></p>
   </section>
 
   <section class="card" id="accountScreen" hidden>
     <p class="step">Личный кабинет</p><h2 id="accountName">Мой подарок</h2>
     <p class="hint">Укажи конкретный подарок, который должен купить твой Тайный Санта. Если есть ссылка на товар, добавь её ниже. Во время жеребьёвки он увидит твой выбор.</p>
-    <form id="wishForm"><label class="label" for="wishInput">Мой подарок</label><textarea id="wishInput" maxlength="500" required placeholder="Название подарка, модель, цвет, размер…"></textarea><div class="meta"><span>Без адресов, телефонов и других личных данных.</span><span id="wishCount">0 / 500</span></div><fieldset class="gift-links" id="giftLinks"><legend>Ссылки на товар</legend><p class="notice">Добавь ссылки на выбранный подарок (до 5). Если ссылки нет, отметь «Без ссылок».</p><div id="linkFields"></div><button class="secondary add-link" type="button" id="addLink">+ Добавить ссылку</button><label class="no-links"><input type="checkbox" id="noLinks">Без ссылок</label></fieldset><button class="primary" id="saveWish" type="submit">Сохранить подарок</button><p class="account-status" id="wishStatus" role="status"></p></form>
-    <div class="account-bottom"><span class="notice">Можно вернуться и изменить подарок.</span><button class="secondary" id="logout" type="button">Выйти</button></div>
+    <p class="saved-gift" id="savedGift" hidden>Подарок уже сохранён. Можешь изменить его и ссылки ниже.</p><form id="wishForm"><label class="label" for="wishInput">Мой подарок</label><textarea id="wishInput" maxlength="500" required placeholder="Название подарка, модель, цвет, размер…"></textarea><div class="meta"><span>Без адресов, телефонов и других личных данных.</span><span id="wishCount">0 / 500</span></div><fieldset class="gift-links" id="giftLinks"><legend>Ссылки на товар</legend><p class="notice">Добавь ссылки на выбранный подарок (до 5). Если ссылки нет, отметь «Без ссылок».</p><div id="linkFields"></div><button class="secondary add-link" type="button" id="addLink">+ Добавить ссылку</button><label class="no-links"><input type="checkbox" id="noLinks">Без ссылок</label></fieldset><button class="primary" id="saveWish" type="submit">Сохранить подарок</button><p class="account-status" id="wishStatus" role="status"></p></form>
+    <div class="account-bottom"><span class="notice">Можно вернуться и изменить подарок.</span><div class="account-navigation"><button class="secondary" id="accountHome" type="button">На главную</button><button class="secondary" id="logout" type="button">Выйти</button></div></div>
   </section>
   <section class="card reveal" id="countdown" hidden>
     <p class="step" id="countStep">Приготовьтесь</p>
@@ -288,7 +299,7 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
   </form>
 </dialog>
 
-<dialog id="accountDialog" aria-labelledby="accountTitle"><h2 id="accountTitle">Войти в личный кабинет</h2><p>Используй логин и пароль, которые выдал организатор.</p><form class="account-form" id="accountForm"><label class="label" for="login">Логин</label><input id="login" autocomplete="username" maxlength="40" required placeholder="Логин"><label class="label" for="accountPassword">Пароль</label><input id="accountPassword" type="password" autocomplete="current-password" maxlength="100" required placeholder="Пароль"><p class="error" id="accountError" role="alert" hidden></p><div class="actions"><button class="secondary" id="accountCancel" type="button">Отмена</button><button class="primary" id="accountSubmit" type="submit">Войти</button></div></form></dialog>
+<dialog id="accountDialog" aria-labelledby="accountTitle"><h2 id="accountTitle">Войти в личный кабинет</h2><p>Используй логин и пароль, которые выдал организатор.</p><form class="account-form" id="accountForm"><label class="label" for="login">Логин</label><input id="login" autocomplete="username" maxlength="40" required placeholder="Логин"><label class="label" for="accountPassword">Пароль</label><input id="accountPassword" type="password" autocomplete="current-password" maxlength="100" required placeholder="Пароль"><label class="remember-session"><input type="checkbox" id="rememberSession" checked> Запомнить на этом устройстве на 7 дней</label><p class="notice">На общем компьютере сними галочку и после использования выйди из аккаунта.</p><p class="error" id="accountError" role="alert" hidden></p><div class="actions"><button class="secondary" id="accountCancel" type="button">Отмена</button><button class="primary" id="accountSubmit" type="submit">Войти</button></div></form></dialog>
 <dialog id="confirmDialog">
   <h2 id="dialogTitle"></h2>
   <p id="dialogText"></p>
@@ -308,10 +319,10 @@ const n=names.length;
 let state=null, pending=null, storageWorks=true, view='', unlocked=false, frame=0;
 const API='https://api.csgo-team.ru';
 let session=null, wishes=null, classLinks=null;
-async function request(action, login, password, wish, links){
-  let res; try{res=await fetch(API+'/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,login,password,wish,links}),cache:'no-store'});}catch(e){throw Error('Не удалось связаться с сервером. Проверь интернет или сообщи организатору.');}
+async function request(action, login, password, wish, links, remember){
+  let res; try{res=await fetch(API+'/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials:action==='class'?'omit':'include',body:JSON.stringify({action,login,password,wish,links,remember}),cache:'no-store'});}catch(e){throw Error('Не удалось связаться с сервером. Проверь интернет или сообщи организатору.');}
   let data;try{data=await res.json();}catch(e){throw Error('Сервер пока не настроен или недоступен.');}
-  if(!res.ok||!data.ok)throw Error(data.error||'Не удалось выполнить запрос.');return data;
+  if(!res.ok||!data.ok){const err=Error(data.error||'Не удалось выполнить запрос.');err.status=res.status;throw err;}return data;
 }
 function setWishStatus(message,error=false){$('wishStatus').textContent=message;$('wishStatus').dataset.error=String(error);}
 function updateWishCount(){$('wishCount').textContent=$('wishInput').value.length+' / 500';}
@@ -325,14 +336,22 @@ $('noLinks').addEventListener('change',()=>{linkControls();setWishStatus('');});
 function collectLinks(){if($('noLinks').checked)return [];const values=[...$('linkFields').querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean);if(!values.length)throw Error('Добавь ссылку на товар или отметь «Без ссылок».');const result=values.map(safeLink);if(result.some(x=>!x))throw Error('Введи корректные ссылки, начинающиеся с https:// или http://.');return [...new Set(result)];}
 function clearRecipientLinks(){$('recipientLinks').replaceChildren();$('recipientLinks').hidden=true;}
 function showRecipientLinks(links){clearRecipientLinks();for(const raw of links||[]){const url=safeLink(raw);if(!url)continue;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Открыть товар ↗';const host=document.createElement('span');host.className='link-host';host.textContent=new URL(url).hostname;a.append(host);$('recipientLinks').append(a);}$('recipientLinks').hidden=!$('recipientLinks').children.length;}
-$('accountButton').addEventListener('click',()=>{$('accountError').hidden=true;$('accountForm').reset();$('accountDialog').showModal();});
+function homeStatus(message=''){$('homeStatus').textContent=message;$('homeStatus').hidden=!message;}
+function markSaved(saved){$('savedGift').hidden=!saved;$('saveWish').textContent=saved?'Сохранить изменения':'Сохранить подарок';}
+function enterAccount(data){if(!Number.isInteger(data.person)||data.person<0||data.person>=n)throw Error('Вход для участников недоступен.');session={person:data.person};$('accountName').textContent=names[data.person]+' · Мой подарок';$('wishInput').value=data.wish||'';loadLinks(Array.isArray(data.links)?data.links:[],data.linksChosen===true);updateWishCount();markSaved(!!data.wish);setWishStatus('');homeStatus();show('accountScreen');try{sessionStorage.setItem('santa-account-view','1');}catch{}}
+function openLogin(message=''){$('accountForm').reset();$('accountError').textContent=message;$('accountError').hidden=!message;if(!$('accountDialog').open)$('accountDialog').showModal();}
+function leaveAccount(){session=null;$('wishInput').value='';loadLinks([],false);markSaved(false);setWishStatus('');try{sessionStorage.removeItem('santa-account-view');}catch{}startScreen();}
+async function restoreAccount(){if(view!=='startScreen'||$('accountButton').disabled)return;const btn=$('accountButton');btn.disabled=true;$('startButton').disabled=true;homeStatus('Проверяем сеанс…');try{const data=await request('me');enterAccount(data);}catch(e){homeStatus();if(e.status===401){try{sessionStorage.removeItem('santa-account-view');}catch{}openLogin();}else homeStatus(e.message);}finally{btn.disabled=false;$('startButton').disabled=false;}}
+$('accountButton').addEventListener('click',restoreAccount);
 $('accountCancel').addEventListener('click',()=>$('accountDialog').close());
 $('accountDialog').addEventListener('close',()=>{$('accountPassword').value='';});
-$('accountForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('accountSubmit');if(btn.disabled)return;btn.disabled=true;$('accountCancel').disabled=true;$('accountError').hidden=true;const login=$('login').value.trim().toLowerCase(),password=$('accountPassword').value;try{const data=await request('login',login,password);if(!$('accountDialog').open)return;if(!Number.isInteger(data.person)||data.person<0||data.person>=n)throw Error('Вход для участников недоступен.');session={login,password};$('accountName').textContent=names[data.person]+' · Мой подарок';$('wishInput').value=data.wish||'';loadLinks(Array.isArray(data.links)?data.links:[],data.linksChosen===true);updateWishCount();setWishStatus('');$('accountDialog').close();show('accountScreen');}catch(e){$('accountError').textContent=e.message;$('accountError').hidden=false;}finally{btn.disabled=false;$('accountCancel').disabled=false;}});
+$('accountDialog').addEventListener('cancel',e=>{if($('accountSubmit').disabled)e.preventDefault();});
+$('accountForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('accountSubmit');if(btn.disabled)return;btn.disabled=true;$('accountCancel').disabled=true;$('accountError').hidden=true;const login=$('login').value.trim().toLowerCase(),password=$('accountPassword').value;try{await request('login',login,password,undefined,undefined,$('rememberSession').checked);const data=await request('me');if(!$('accountDialog').open)return;$('accountDialog').close();enterAccount(data);}catch(e){$('accountError').textContent=e.message;$('accountError').hidden=false;}finally{btn.disabled=false;$('accountCancel').disabled=false;}});
 $('wishInput').addEventListener('input',()=>{updateWishCount();setWishStatus('');});
 $('wishForm').noValidate=true;
-$('wishForm').addEventListener('submit',async e=>{e.preventDefault();if(!session||$('saveWish').disabled)return;const value=$('wishInput').value.trim();let links;try{if(!value)throw Error('Укажи название подарка.');links=collectLinks();}catch(e){setWishStatus(e.message,true);return;}$('saveWish').disabled=true;$('logout').disabled=true;$('wishInput').disabled=true;$('giftLinks').disabled=true;setWishStatus('Сохраняем…');try{await request('save',session.login,session.password,value,links);$('wishInput').value=value;loadLinks(links,true);updateWishCount();setWishStatus('Подарок и ссылки сохранены. Их можно открыть с другого устройства.');}catch(e){setWishStatus(e.message,true);}finally{$('saveWish').disabled=false;$('logout').disabled=false;$('wishInput').disabled=false;$('giftLinks').disabled=false;}});
-$('logout').addEventListener('click',()=>{session=null;$('wishInput').value='';loadLinks([],false);setWishStatus('');startScreen();});
+$('wishForm').addEventListener('submit',async e=>{e.preventDefault();if(!session||$('saveWish').disabled)return;const value=$('wishInput').value.trim();let links;try{if(!value)throw Error('Укажи название подарка.');links=collectLinks();}catch(e){setWishStatus(e.message,true);return;}for(const id of ['saveWish','logout','accountHome','wishInput','giftLinks'])$(id).disabled=true;setWishStatus('Сохраняем…');try{await request('save',undefined,undefined,value,links);$('wishInput').value=value;loadLinks(links,true);updateWishCount();markSaved(true);setWishStatus('Подарок сохранён. Можешь изменить его в любой момент до жеребьёвки.');}catch(e){setWishStatus(e.status===401?'Сеанс закончился. Скопируй свой текст и войди заново через главную.':e.message,true);}finally{for(const id of ['saveWish','logout','accountHome','wishInput','giftLinks'])$(id).disabled=false;}});
+$('accountHome').addEventListener('click',leaveAccount);
+$('logout').addEventListener('click',async()=>{if($('logout').disabled)return;for(const id of ['logout','accountHome','saveWish'])$(id).disabled=true;try{await request('logout');leaveAccount();}catch(e){setWishStatus('Не удалось выйти. '+e.message,true);}finally{for(const id of ['logout','accountHome','saveWish'])$(id).disabled=false;}});
 function randomInt(max){
   const a=new Uint32Array(1), limit=4294967296-(4294967296%max);
   do{crypto.getRandomValues(a)}while(a[0]>=limit);
@@ -419,6 +438,7 @@ let saved=null;
 try{saved=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}
 if(valid(saved))state=saved;
 startScreen();
+try{if(sessionStorage.getItem('santa-account-view')==='1')restoreAccount();}catch{}
 // Four six-fold snow crystal designs. No circular particles.
 (() => {
   const canvas=$('snow'), toggle=$('snowToggle'), ctx=canvas.getContext('2d');
@@ -457,9 +477,9 @@ startScreen();
     const panel=$(view);
     const protectedElements=[panel,...document.querySelectorAll('.header, .hero, .footer, .admin, dialog[open]')];
     for(const el of protectedElements){
-      if(!el||el.hidden||!el.getClientRects().length)continue;
+      if(!el||el.hidden)continue;
       const b=el.getBoundingClientRect();
-      if(b.width&&b.height)ctx.clearRect(b.left-5,b.top-5,b.width+10,b.height+10);
+      if(b.width&&b.height)ctx.clearRect(b.left-3,b.top-3,b.width+6,b.height+6);
     }
   }
   function render(now){
