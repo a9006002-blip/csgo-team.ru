@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zW5wy/Yd+GEBHF4gswyn6RkdymYKwig3B2c0OmMopBE='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LETSwMjN7Bt2ZVFIeWgupvXfUiCQhhLM+zIgUCpy2dI='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#23194b">
@@ -188,6 +188,9 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
 
 .gift-links{border:0;padding:0;margin:22px 0 12px;min-width:0}.gift-links legend{padding:0;font-weight:750;font-size:15px}.gift-links .notice{margin:6px 0 12px}.link-row{display:flex;gap:8px;align-items:center;margin:8px 0}.link-row input{font:inherit;color:var(--ink);background:#fff;border:1px solid #23194b26;border-radius:13px;padding:12px;min-width:0;flex:1;width:100%;font-size:14px}.link-row input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.remove-link{min-height:44px;min-width:44px;padding:8px;font-size:20px;line-height:1}.add-link{min-height:42px;padding:9px 14px;font-size:13px}.no-links{display:flex;align-items:center;gap:9px;margin:14px 0;font-size:14px;color:var(--ink-soft);cursor:pointer}.no-links input{width:18px;height:18px;accent-color:#72568b}.result-links{display:grid;gap:8px;margin-top:14px}.result-links a{display:block;border:1px solid #e2aa4355;border-radius:12px;background:#fff;padding:10px 12px;color:var(--ink);font-size:14px;font-weight:650;overflow-wrap:anywhere;text-decoration:none}.result-links a:hover{text-decoration:underline}.wish-card #recipientWish{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(16px,3.3vw,22px);margin:0}.link-host{display:block;font-weight:400;font-size:12px;color:var(--ink-soft)}
 .remember-session{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-soft);line-height:1.4}.remember-session input{width:17px!important;height:17px!important;min-height:0!important;accent-color:var(--ink);flex-shrink:0}.account-navigation{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.account-navigation button{padding:10px 14px}.saved-gift{color:#246848;font-weight:700;font-size:13px;margin:0 0 16px}.home-status{margin:10px auto 0;max-width:400px;font-size:13px;color:#8c3651}@media(max-width:480px){.account-bottom{flex-wrap:wrap}.account-navigation{justify-content:flex-start}}
+
+.event-mode{display:inline-block;margin:0 0 12px;padding:6px 12px;background:#f4ead4;color:#71551c;font-size:12px;font-weight:800;border-radius:999px}.event-mode[hidden]{display:none}.locked-note{padding:13px 15px;background:#f8efdc;border-radius:12px;color:#644918;font-size:14px}.assigned-card{margin-top:22px;padding:18px;border:1px solid #e2aa4355;background:#fff9ef;border-radius:16px}.assigned-card h3{margin:0 0 8px;font-size:23px}.assigned-card p{white-space:pre-wrap;overflow-wrap:anywhere}.organizer-table{overflow:auto;margin:16px 0}.organizer-table table{border-collapse:collapse;width:100%;font-size:13px;min-width:530px}.organizer-table th,.organizer-table td{padding:11px 9px;text-align:left;border-bottom:1px solid #23194b19;vertical-align:top;overflow-wrap:anywhere}.organizer-table th{color:#51416f;background:#f5f1fa}.organizer-table td:nth-child(3){min-width:160px;max-width:320px;white-space:pre-wrap}.organizer-table a,.assigned-card a{display:block;color:#594384;text-decoration:underline;overflow-wrap:anywhere;margin-top:6px}.organizer-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.reset-danger{color:#9c3333;border-color:#9c333344}.event-error{color:#a53434;font-size:14px;max-width:650px;margin:12px auto;text-align:center}.mode-label{display:block;margin:0 auto 8px;text-align:center}.draw-controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.account-navigation{flex-wrap:wrap}.account-bottom{justify-content:flex-end}
+
 </style>
 </head>
 <body>
@@ -237,10 +240,11 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
 
   <section class="card" id="accountScreen" hidden>
     <p class="step">Личный кабинет</p><h2 id="accountName">Мой подарок</h2>
-    <p class="hint">Укажи конкретный подарок, который должен купить твой Тайный Санта. Если есть ссылка на товар, добавь её ниже. Во время жеребьёвки он увидит твой выбор.</p>
+    <p class="hint" id="accountHint">Укажи конкретный подарок, который должен купить твой Тайный Санта. Если есть ссылка на товар, добавь её ниже. Во время жеребьёвки он увидит твой выбор.</p>
     <p class="saved-gift" id="savedGift" hidden>Подарок уже сохранён. Можешь изменить его и ссылки ниже.</p><form id="wishForm"><label class="label" for="wishInput">Мой подарок</label><textarea id="wishInput" maxlength="500" required placeholder="Название подарка, модель, цвет, размер…"></textarea><div class="meta"><span>Без адресов, телефонов и других личных данных.</span><span id="wishCount">0 / 500</span></div><fieldset class="gift-links" id="giftLinks"><legend>Ссылки на товар</legend><p class="notice">Добавь ссылки на выбранный подарок (до 5). Если ссылки нет, отметь «Без ссылок».</p><div id="linkFields"></div><button class="secondary add-link" type="button" id="addLink">+ Добавить ссылку</button><label class="no-links"><input type="checkbox" id="noLinks">Без ссылок</label></fieldset><button class="primary" id="saveWish" type="submit">Сохранить подарок</button><p class="account-status" id="wishStatus" role="status"></p></form>
-    <div class="account-bottom"><div class="account-navigation"><button class="secondary" id="accountHome" type="button">На главную</button><button class="secondary" id="logout" type="button">Выйти</button></div></div>
+    <p id="lockedNote" class="locked-note" hidden>Жеребьёвка началась. Твой подарок и ссылки заморожены.</p><section class="assigned-card" id="assignedCard" hidden><p class="step">Твой получатель</p><h3 id="assignedName"></h3><p id="assignedWish"></p><div id="assignedLinks"></div></section><div class="account-bottom"><div class="account-navigation"><button class="secondary" id="accountHome" type="button">На главную</button><button class="secondary" id="logout" type="button">Выйти</button></div></div>
   </section>
+  <section class="card" id="organizerScreen" hidden><p class="step">Личный кабинет</p><h2>Организатор · Жеребьёвка</h2><p class="hint" id="organizerInfo"></p><div class="organizer-table" id="organizerTable" hidden><table><thead><tr><th>Кто дарит</th><th>Кому</th><th>Подарок и ссылки</th><th>Просмотр</th></tr></thead><tbody id="organizerRows"></tbody></table></div><p class="account-status" id="organizerStatus" role="status"></p><div class="organizer-actions"><button class="secondary" id="organizerRefresh">Обновить таблицу</button><button class="secondary reset-danger" id="realReset" hidden>Сбросить реальную жеребьёвку</button><button class="secondary" id="organizerHome">На главную</button><button class="secondary" id="organizerLogout">Выйти</button></div></section>
   <section class="card reveal" id="countdown" hidden>
     <p class="step" id="countStep">Приготовьтесь</p>
     <h2 id="countTitle">Следующий участник</h2>
@@ -276,7 +280,7 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
     <h2>Все секретные пары готовы</h2>
     <p class="hint">Теперь можно готовить подарки и ждать праздник.</p>
     <p class="check" id="doneText"></p>
-    <button class="secondary" id="finish">Закрыть жеребьёвку и удалить результаты</button>
+    <button class="secondary" id="finish">На главную</button>
   </section>
 
   <section class="card reveal" id="closed" hidden>
@@ -287,21 +291,22 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
     <button class="secondary" id="again">Новая жеребьёвка</button>
   </section>
 
-  <div class="admin" id="admin" hidden><button id="reset">Сбросить жеребьёвку</button></div>
+  <p id="modeLabel" class="event-mode mode-label" hidden></p><p id="eventError" class="event-error" role="alert" hidden></p><div class="admin draw-controls" id="admin" hidden><button id="reset">Завершить тест</button><button id="drawHome">На главную</button></div>
   
 </main>
 
 <dialog id="passwordDialog" aria-labelledby="passwordTitle">
-  <h2 id="passwordTitle">Вход организатора</h2><p class="hint">Введите отдельный пароль организатора.</p>
+  <h2 id="passwordTitle">Вход организатора</h2><p class="hint">Введите пароль организатора и ключ режима. Реальный запуск замораживает подарки всех участников.</p>
   <form class="start-form" id="startForm" novalidate>
     <label class="label" for="password">Пароль</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="Пароль организатора" maxlength="100" required>
-    <p class="error" id="passwordError" role="alert" hidden>Неверный пароль. Попробуй ещё раз.</p>
+    <label class="label" for="eventKey">Ключ запуска</label><input id="eventKey" type="password" autocomplete="off" maxlength="100" required placeholder="Ключ реального или тестового режима"><p class="error" id="passwordError" role="alert" hidden>Неверный пароль. Попробуй ещё раз.</p>
     <div class="actions"><button class="secondary" id="passwordCancel" type="button">Отмена</button><button class="primary" type="submit">Продолжить</button></div>
   </form>
 </dialog>
 
 <dialog id="accountDialog" aria-labelledby="accountTitle"><h2 id="accountTitle">Войти в личный кабинет</h2><p>Используй логин и пароль, которые выдал организатор.</p><form class="account-form" id="accountForm"><label class="label" for="login">Логин</label><input id="login" autocomplete="username" maxlength="40" required placeholder="Логин"><label class="label" for="accountPassword">Пароль</label><input id="accountPassword" type="password" autocomplete="current-password" maxlength="100" required placeholder="Пароль"><label class="remember-session"><input type="checkbox" id="rememberSession" checked> Запомнить на этом устройстве на 7 дней</label><p class="notice">На общем компьютере сними галочку и после использования выйди из аккаунта.</p><p class="error" id="accountError" role="alert" hidden></p><div class="actions"><button class="secondary" id="accountCancel" type="button">Отмена</button><button class="primary" id="accountSubmit" type="submit">Войти</button></div></form></dialog>
+<dialog id="resetDialog"><h2>Сброс реальной жеребьёвки</h2><p>Все назначения и прогресс будут удалены, подарки останутся и снова станут доступны для изменения. Введи дополнительный пароль сброса.</p><form class="start-form" id="resetForm"><label class="label" for="resetKey">Дополнительный пароль</label><input id="resetKey" type="password" autocomplete="off" maxlength="256" required><p class="error" id="resetError" hidden role="alert"></p><div class="actions"><button class="secondary" id="resetCancel" type="button">Отмена</button><button class="primary" id="resetSubmit" type="submit">Подтвердить сброс</button></div></form></dialog>
 <dialog id="confirmDialog">
   <h2 id="dialogTitle"></h2>
   <p id="dialogText"></p>
@@ -316,13 +321,13 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
 const $=id=>document.getElementById(id);
 const names=['Роман','Валерия','Арсений','Ибрагим','Адам','Феликс','Вероника','Елена','Давид','Камилла','Екатерина','Марк'];
 const key='astatus-7a-secret-santa-v10';
-const screens=['startScreen','accountScreen','countdown','choose','result','done','closed'];
+const screens=['startScreen','accountScreen','organizerScreen','countdown','choose','result','done','closed'];
 const n=names.length;
 let state=null, pending=null, storageWorks=true, view='', unlocked=false, frame=0;
 const API='https://api.csgo-team.ru';
-let session=null, wishes=null, classLinks=null;
-async function request(action, login, password, wish, links, remember){
-  let res; try{res=await fetch(API+'/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials:action==='class'?'omit':'include',body:JSON.stringify({action,login,password,wish,links,remember}),cache:'no-store'});}catch(e){throw Error('Не удалось связаться с сервером. Проверь интернет или сообщи организатору.');}
+let session=null, mode=null, real=null, organizerEvent=null, locked=false, eventBusy=false;
+async function request(action, login, password, wish, links, remember, extra={}){
+  let res; try{res=await fetch(API+'/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({action,login,password,wish,links,remember,...extra}),cache:'no-store'});}catch(e){throw Error('Не удалось связаться с сервером. Проверь интернет или сообщи организатору.');}
   if(res.status===429)throw Error('Слишком много запросов. Попробуй чуть позже.');
   let data;try{data=await res.json();}catch(e){throw Error('Сервер пока не настроен или недоступен.');}
   if(!res.ok||!data.ok){const err=Error(data.error||'Не удалось выполнить запрос.');err.status=res.status;throw err;}return data;
@@ -341,9 +346,12 @@ function clearRecipientLinks(){$('recipientLinks').replaceChildren();$('recipien
 function showRecipientLinks(links){clearRecipientLinks();for(const raw of links||[]){const url=safeLink(raw);if(!url)continue;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Открыть товар ↗';const host=document.createElement('span');host.className='link-host';host.textContent=new URL(url).hostname;a.append(host);$('recipientLinks').append(a);}$('recipientLinks').hidden=!$('recipientLinks').children.length;}
 function homeStatus(message=''){$('homeStatus').textContent=message;$('homeStatus').hidden=!message;}
 function markSaved(saved){$('savedGift').hidden=!saved;$('saveWish').textContent=saved?'Сохранить изменения':'Сохранить подарок';}
-function enterAccount(data){if(!Number.isInteger(data.person)||data.person<0||data.person>=n)throw Error('Вход для участников недоступен.');session={person:data.person};$('accountName').textContent=names[data.person]+' · Мой подарок';$('wishInput').value=data.wish||'';loadLinks(Array.isArray(data.links)?data.links:[],data.linksChosen===true);updateWishCount();markSaved(!!data.wish);setWishStatus('');homeStatus();show('accountScreen');try{sessionStorage.setItem('santa-account-view','1');}catch{}}
+function appendLinks(el,links){el.replaceChildren();for(const raw of links||[]){const url=safeLink(raw);if(!url)continue;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Открыть товар · '+new URL(url).hostname+' ↗';el.append(a);}}
+function lockForm(value){locked=value;$('lockedNote').hidden=!value;$('accountHint').hidden=value;$('saveWish').hidden=value;for(const id of ['wishInput','giftLinks','saveWish'])$(id).disabled=value;if(value)$('savedGift').hidden=true;}
+function renderOrganizer(data){organizerEvent=data.event||null;$('organizerInfo').textContent=data.locked?'Реальная жеребьёвка: '+data.event.cursor+' / 12 завершено. Подарки заморожены.':'Реальная жеребьёвка ещё не началась. Тестовые результаты здесь не сохраняются.';$('organizerRows').replaceChildren();for(const r of data.rows||[]){const tr=document.createElement('tr');for(const value of [names[r.giver],names[r.recipient]]){const td=document.createElement('td');td.textContent=value;tr.append(td);}const td=document.createElement('td');td.textContent=r.wish||'Подарок не указан';const links=document.createElement('div');appendLinks(links,r.links);td.append(links);tr.append(td);const status=document.createElement('td');status.textContent=r.shown?'Показан':'Ожидает';tr.append(status);$('organizerRows').append(tr);}$('organizerTable').hidden=!data.locked;$('realReset').hidden=!data.locked;$('organizerStatus').textContent='';}
+function enterAccount(data){if(!Number.isInteger(data.person)||data.person<0||data.person>n)throw Error('Аккаунт недоступен.');session={person:data.person};homeStatus();if(data.person===n){renderOrganizer(data);show('organizerScreen');}else{$('accountName').textContent=names[data.person]+' · Мой подарок';$('wishInput').value=data.wish||'';loadLinks(Array.isArray(data.links)?data.links:[],data.linksChosen===true);updateWishCount();markSaved(!!data.wish);lockForm(!!data.locked);$('assignedCard').hidden=!data.locked;$('assignedName').textContent=data.target?names[data.target.person]:'Результат пока скрыт';$('assignedWish').textContent=data.target?(data.target.wish||'Подарок не указан.'):'Имя появится после твоего вызова в классе.';appendLinks($('assignedLinks'),data.target?.links||[]);setWishStatus('');show('accountScreen');}try{sessionStorage.setItem('santa-account-view','1');}catch{}}
 function openLogin(message=''){$('accountForm').reset();$('accountError').textContent=message;$('accountError').hidden=!message;if(!$('accountDialog').open)$('accountDialog').showModal();}
-function leaveAccount(){session=null;$('wishInput').value='';loadLinks([],false);markSaved(false);setWishStatus('');try{sessionStorage.removeItem('santa-account-view');}catch{}startScreen();}
+function leaveAccount(){session=null;locked=false;lockForm(false);$('assignedCard').hidden=true;$('assignedName').textContent='';$('assignedWish').textContent='';$('assignedLinks').replaceChildren();$('organizerRows').replaceChildren();organizerEvent=null;$('wishInput').value='';loadLinks([],false);markSaved(false);setWishStatus('');try{sessionStorage.removeItem('santa-account-view');}catch{}startScreen();}
 async function restoreAccount(){if(view!=='startScreen'||$('accountButton').disabled)return;const btn=$('accountButton');btn.disabled=true;$('startButton').disabled=true;homeStatus('Проверяем сеанс…');try{const data=await request('me');enterAccount(data);}catch(e){homeStatus();if(e.status===401){try{sessionStorage.removeItem('santa-account-view');}catch{}openLogin();}else homeStatus(e.message);}finally{btn.disabled=false;$('startButton').disabled=false;}}
 $('accountButton').addEventListener('click',restoreAccount);
 $('accountCancel').addEventListener('click',()=>$('accountDialog').close());
@@ -352,7 +360,7 @@ $('accountDialog').addEventListener('cancel',e=>{if($('accountSubmit').disabled)
 $('accountForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('accountSubmit');if(btn.disabled)return;btn.disabled=true;$('accountCancel').disabled=true;$('accountError').hidden=true;const login=$('login').value.trim().toLowerCase(),password=$('accountPassword').value;try{await request('login',login,password,undefined,undefined,$('rememberSession').checked);const data=await request('me');if(!$('accountDialog').open)return;$('accountDialog').close();enterAccount(data);}catch(e){$('accountError').textContent=e.message;$('accountError').hidden=false;}finally{btn.disabled=false;$('accountCancel').disabled=false;}});
 $('wishInput').addEventListener('input',()=>{updateWishCount();setWishStatus('');});
 $('wishForm').noValidate=true;
-$('wishForm').addEventListener('submit',async e=>{e.preventDefault();if(!session||$('saveWish').disabled)return;const value=$('wishInput').value.trim();let links;try{if(!value)throw Error('Укажи название подарка.');links=collectLinks();}catch(e){setWishStatus(e.message,true);return;}for(const id of ['saveWish','logout','accountHome','wishInput','giftLinks'])$(id).disabled=true;setWishStatus('Сохраняем…');try{await request('save',undefined,undefined,value,links);$('wishInput').value=value;loadLinks(links,true);updateWishCount();markSaved(true);setWishStatus('Подарок сохранён. Можешь изменить его в любой момент до жеребьёвки.');}catch(e){setWishStatus(e.status===401?'Сеанс закончился. Скопируй свой текст и войди заново через главную.':e.message,true);}finally{for(const id of ['saveWish','logout','accountHome','wishInput','giftLinks'])$(id).disabled=false;}});
+$('wishForm').addEventListener('submit',async e=>{e.preventDefault();if(!session||locked||$('saveWish').disabled)return;const value=$('wishInput').value.trim();let links;try{if(!value)throw Error('Укажи название подарка.');links=collectLinks();}catch(e){setWishStatus(e.message,true);return;}for(const id of ['saveWish','logout','accountHome','wishInput','giftLinks'])$(id).disabled=true;setWishStatus('Сохраняем…');try{await request('save',undefined,undefined,value,links);$('wishInput').value=value;loadLinks(links,true);updateWishCount();markSaved(true);setWishStatus('Подарок сохранён. Можешь изменить его в любой момент до жеребьёвки.');}catch(e){if(e.status===409){try{enterAccount(await request('me'));}catch{} }setWishStatus(e.status===401?'Сеанс закончился. Скопируй свой текст и войди заново через главную.':e.message,true);}finally{for(const id of ['logout','accountHome'])$(id).disabled=false;lockForm(locked);}});
 $('accountHome').addEventListener('click',leaveAccount);
 $('logout').addEventListener('click',async()=>{if($('logout').disabled)return;for(const id of ['logout','accountHome','saveWish'])$(id).disabled=true;try{await request('logout');leaveAccount();}catch(e){setWishStatus('Не удалось выйти. '+e.message,true);}finally{for(const id of ['logout','accountHome','saveWish'])$(id).disabled=false;}});
 function randomInt(max){
@@ -362,86 +370,26 @@ function randomInt(max){
 }
 function shuffled(){const p=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=randomInt(i+1);[p[i],p[j]]=[p[j],p[i]];}return p;}
 function assignment(){let p;do{p=shuffled()}while(p.some((v,i)=>v===i));return p;}
-function permutation(p){return Array.isArray(p)&&p.length===n&&new Set(p).size===n&&p.every(v=>Number.isInteger(v)&&v>=0&&v<n);}
-function valid(s){return s&&permutation(s.pairs)&&s.pairs.every((v,i)=>v!==i)&&permutation(s.order)&&Number.isInteger(s.cursor)&&s.cursor>=0&&s.cursor<=n;}
-function persist(){try{localStorage.setItem(key,JSON.stringify(state||{closed:true}));}catch(e){if(storageWorks){storageWorks=false;alert('Браузер не сохраняет прогресс. Не обновляй страницу до окончания жеребьёвки.');}}}
-function show(id){
-  if(frame){cancelAnimationFrame(frame);frame=0;}
-  view=id;document.body.dataset.view=id;for(const s of screens)$(s).hidden=s!==id;
-  $('admin').hidden=!['choose','done'].includes(id);
-  const panel=$(id);panel.classList.remove('reveal-in');void panel.offsetWidth;panel.classList.add('reveal-in');
-}
-function startScreen(){
-  unlocked=false;wishes=null;classLinks=null;session=null;
-  $('called').textContent='';$('recipient').textContent='';$('recipientWish').textContent='';clearRecipientLinks();$('password').value='';$('passwordError').hidden=true;
-  const resume=!!state;
-  $('startHint').hidden=!resume;
-  $('startHint').textContent=resume?'Прогресс сохранён.':'';
-  $('startButton').textContent=resume?'Продолжить':'Начать жеребьёвку';
-  show('startScreen');
-}
-function countdown(){
-  if(!unlocked||!state)return;
-  $('called').textContent='';$('recipient').textContent='';$('recipientWish').textContent='';clearRecipientLinks();
-  if(state.cursor>=n){choose();return;}
-  $('countStep').textContent=state.cursor===0?'Начинаем жеребьёвку':'Следующий раунд';
-  $('countTitle').textContent=state.cursor===0?'Первый участник':'Следующий участник';
-  $('countCaption').textContent='Вызов '+(state.cursor+1)+' из '+n;
-  show('countdown');
-  const begin=performance.now(), number=$('countNumber'), ring=$('countRing');
-  let last=0;
-  function tick(now){
-    if(view!=='countdown'||!unlocked)return;
-    const elapsed=Math.max(0,now-begin);
-    if(elapsed>=3000){frame=0;choose();return;}
-    const digit=Math.ceil((3000-elapsed)/1000);
-    if(digit!==last){last=digit;number.textContent=digit;number.setAttribute('aria-label',digit+' сек.');number.classList.remove('pop');void number.offsetWidth;number.classList.add('pop');}
-    ring.style.strokeDashoffset=String(elapsed/3000*100);
-    frame=requestAnimationFrame(tick);
-  }
-  tick(begin);
-}
-$('startButton').addEventListener('click',()=>{
-  if(view!=='startScreen')return;
-  $('password').value='';$('passwordError').hidden=true;
-  $('passwordDialog').showModal();$('password').focus();
-});
-$('passwordCancel').addEventListener('click',()=>$('passwordDialog').close());
-$('passwordDialog').addEventListener('close',()=>{$('password').value='';$('passwordError').hidden=true;});
-$('startForm').addEventListener('submit',async e=>{
-  e.preventDefault();if(view!=='startScreen'||!$('passwordDialog').open)return;
-  const btn=$('startForm').querySelector('button[type="submit"]');if(btn.disabled)return;btn.disabled=true;$('passwordCancel').disabled=true;$('passwordError').hidden=true;
-  try{const data=await request('class','admin',$('password').value);if(!$('passwordDialog').open)return;if(!Array.isArray(data.wishes)||data.wishes.length!==n||!data.wishes.every(x=>typeof x==='string'))throw Error('Список подарков получен не полностью.');if(!Array.isArray(data.links)||data.links.length!==n||!data.links.every(a=>Array.isArray(a)))throw Error('Обнови серверный код до версии 11.');wishes=data.wishes;classLinks=data.links;$('passwordDialog').close();unlocked=true;if(!state)start();else countdown();}
-  catch(e){$('passwordError').textContent=e.message;$('passwordError').hidden=false;$('password').focus();}
-  finally{btn.disabled=false;$('passwordCancel').disabled=false;}
-});
-$('password').addEventListener('input',()=>{$('passwordError').hidden=true;});
-function choose(){
-  $('recipient').textContent='';$('recipientWish').textContent='';clearRecipientLinks();
-  if(!unlocked){startScreen();return;}
-  if(!state){show('closed');return;}
-  if(state.cursor===n){$('doneText').textContent='12 из 12 участников получили имя. Повторов и выбора самого себя нет.';show('done');return;}
-  $('called').textContent=names[state.order[state.cursor]];
-  $('progressText').textContent=state.cursor+' / '+n;
-  $('bar').style.width=(state.cursor/n*100)+'%';
-  $('progressTrack').setAttribute('aria-valuenow',state.cursor);
-  show('choose');
-}
-function start(){if(!unlocked)return;state={order:shuffled(),pairs:assignment(),cursor:0};persist();countdown();}
-function confirmAction(title,message,action){pending=action;$('dialogTitle').textContent=title;$('dialogText').textContent=message;$('confirmDialog').showModal();}
-$('cancel').addEventListener('click',()=>{$('confirmDialog').close();pending=null;});
-$('confirmDialog').addEventListener('cancel',()=>{pending=null;});
-$('confirm').addEventListener('click',()=>{const fn=pending;pending=null;$('confirmDialog').close();if(fn)fn();});
-$('openGift').addEventListener('click',()=>{if(view!=='choose'||!state||state.cursor>=n)return;const i=state.order[state.cursor];$('recipient').textContent=names[state.pairs[i]];$('recipientWish').textContent=wishes?.[state.pairs[i]]||'Подарок пока не указан. Уточни у организатора.';showRecipientLinks(classLinks?.[state.pairs[i]]||[]);show('result');});
-$('hideGift').addEventListener('click',()=>{if(view!=='result'||!state||state.cursor>=n)return;state.cursor++;persist();countdown();});
-$('reset').addEventListener('click',()=>confirmAction('Начать заново?','Все прежние назначения будут заменены. Продолжай только если весь класс согласен на новую жеребьёвку.',()=>{state=null;persist();startScreen();}));
-$('finish').addEventListener('click',()=>confirmAction('Удалить результаты?','Убедись, что все запомнили свои имена. Восстановить результаты после удаления нельзя.',()=>{state=null;persist();choose();}));
-$('again').addEventListener('click',startScreen);
-let saved=null;
-try{saved=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}
-if(valid(saved))state=saved;
-startScreen();
-try{if(sessionStorage.getItem('santa-account-view')==='1')restoreAccount();}catch{}
+function drawError(message=''){$('eventError').textContent=message;$('eventError').hidden=!message;}
+function show(id){if(frame){cancelAnimationFrame(frame);frame=0;}view=id;document.body.dataset.view=id;for(const s of screens)$(s).hidden=s!==id;const drawing=['choose','result','done','countdown'].includes(id);$('admin').hidden=!drawing;$('reset').hidden=mode!=='test';$('drawHome').hidden=id==='countdown';$('modeLabel').hidden=!drawing;$('modeLabel').textContent=mode==='test'?'Тестовая жеребьёвка · данные не сохраняются':'Реальная жеребьёвка';drawError();const panel=$(id);panel.classList.remove('reveal-in');void panel.offsetWidth;panel.classList.add('reveal-in');}
+function clearResult(){$('called').textContent='';$('recipient').textContent='';$('recipientWish').textContent='';clearRecipientLinks();}
+function startScreen(){unlocked=false;state=null;real=null;mode=null;session=null;clearResult();$('password').value='';$('eventKey').value='';$('passwordError').hidden=true;$('startHint').hidden=true;$('startButton').textContent='Начать / продолжить жеребьёвку';show('startScreen');}
+function cursor(){return mode==='real'?real.cursor:state.cursor;}
+function countdown(){if(!unlocked)return;clearResult();if(cursor()>=n){choose();return;}$('countStep').textContent=cursor()===0?'Начинаем жеребьёвку':'Следующий раунд';$('countTitle').textContent=cursor()===0?'Первый участник':'Следующий участник';$('countCaption').textContent='Вызов '+(cursor()+1)+' из '+n;show('countdown');const begin=performance.now(),number=$('countNumber'),ring=$('countRing');let last=0;function tick(now){if(view!=='countdown'||!unlocked)return;const elapsed=Math.max(0,now-begin);if(elapsed>=3000){frame=0;choose();return;}const digit=Math.ceil((3000-elapsed)/1000);if(digit!==last){last=digit;number.textContent=digit;number.setAttribute('aria-label',digit+' сек.');number.classList.remove('pop');void number.offsetWidth;number.classList.add('pop');}ring.style.strokeDashoffset=String(elapsed/3000*100);frame=requestAnimationFrame(tick);}tick(begin);}
+$('startButton').addEventListener('click',()=>{if(view!=='startScreen')return;$('password').value='';$('eventKey').value='';$('passwordError').hidden=true;$('passwordDialog').showModal();$('password').focus();});
+$('passwordCancel').addEventListener('click',()=>$('passwordDialog').close());$('passwordDialog').addEventListener('close',()=>{$('password').value='';$('eventKey').value='';$('passwordError').hidden=true;});$('passwordDialog').addEventListener('cancel',e=>{if($('startForm').querySelector('button[type="submit"]').disabled)e.preventDefault();});
+$('startForm').addEventListener('submit',async e=>{e.preventDefault();if(view!=='startScreen'||!$('passwordDialog').open)return;const btn=$('startForm').querySelector('button[type="submit"]');if(btn.disabled)return;btn.disabled=true;$('passwordCancel').disabled=true;$('passwordError').hidden=true;try{const data=await request('eventStart','admin',$('password').value,undefined,undefined,undefined,{eventKey:$('eventKey').value.trim()});if(data.mode!=='test'&&data.mode!=='real')throw Error('Обнови Worker до версии 16.');mode=data.mode;if(mode==='real'){real=data.event;const check=await request('eventStatus');real=check.event;}else state={order:shuffled(),pairs:assignment(),cursor:0};$('passwordDialog').close();unlocked=true;countdown();}catch(e){$('passwordError').textContent=e.message;$('passwordError').hidden=false;}finally{btn.disabled=false;$('passwordCancel').disabled=false;}});
+function choose(){clearResult();if(!unlocked){startScreen();return;}const c=cursor();if(c===n){$('doneText').textContent=mode==='real'?'12 из 12 участников получили имя. Результаты сохранены в личных кабинетах.':'12 из 12 участников получили тестовые имена. Ничего не сохранено.';show('done');return;}$('called').textContent=names[mode==='real'?real.called:state.order[c]];$('progressText').textContent=c+' / '+n;$('bar').style.width=(c/n*100)+'%';$('progressTrack').setAttribute('aria-valuenow',c);show('choose');}
+async function eventRequest(action){return request(action,undefined,undefined,undefined,undefined,undefined,{eventId:real.id,cursor:real.cursor});}
+$('openGift').addEventListener('click',async()=>{if(view!=='choose'||eventBusy)return;eventBusy=true;$('openGift').disabled=true;drawError();try{let target;if(mode==='real')target=await eventRequest('eventReveal');else target={person:state.pairs[state.order[state.cursor]],wish:'Тестовый подарок — реальные данные не используются.',links:[]};$('recipient').textContent=names[target.person];$('recipientWish').textContent=target.wish||'Подарок не указан. Уточни у организатора.';showRecipientLinks(target.links||[]);show('result');}catch(e){drawError(e.message);}finally{eventBusy=false;$('openGift').disabled=false;}});
+$('hideGift').addEventListener('click',async()=>{if(view!=='result'||eventBusy)return;eventBusy=true;$('hideGift').disabled=true;drawError();try{if(mode==='real')real=(await eventRequest('eventNext')).event;else state.cursor++;countdown();}catch(e){drawError(e.message);}finally{eventBusy=false;$('hideGift').disabled=false;}});
+async function exitDraw(){if(eventBusy)return;eventBusy=true;try{if(mode==='real')await request('logout');startScreen();}catch(e){drawError(e.message);}finally{eventBusy=false;}}
+$('reset').addEventListener('click',()=>{if(mode==='test')exitDraw();});$('drawHome').addEventListener('click',exitDraw);$('finish').addEventListener('click',exitDraw);$('again').addEventListener('click',startScreen);
+$('organizerRefresh').addEventListener('click',async()=>{try{const data=await request('me');if(data.person!==n)throw Error('Сеанс организатора завершён.');renderOrganizer(data);}catch(e){$('organizerStatus').textContent=e.message;}});
+$('organizerHome').addEventListener('click',leaveAccount);$('organizerLogout').addEventListener('click',async()=>{try{await request('logout');leaveAccount();}catch(e){$('organizerStatus').textContent=e.message;}});
+$('realReset').addEventListener('click',()=>{if(!organizerEvent)return;$('resetKey').value='';$('resetError').hidden=true;$('resetDialog').showModal();});$('resetCancel').addEventListener('click',()=>$('resetDialog').close());$('resetDialog').addEventListener('close',()=>{$('resetKey').value='';});$('resetDialog').addEventListener('cancel',e=>{if($('resetSubmit').disabled)e.preventDefault();});$('resetForm').addEventListener('submit',async e=>{e.preventDefault();if($('resetSubmit').disabled||!organizerEvent)return;$('resetSubmit').disabled=true;$('resetCancel').disabled=true;$('resetError').hidden=true;try{await request('eventReset',undefined,undefined,undefined,undefined,undefined,{eventId:organizerEvent.id,resetKey:$('resetKey').value});$('resetDialog').close();renderOrganizer(await request('me'));$('organizerStatus').textContent='Жеребьёвка сброшена. Подарки сохранены и разблокированы.';}catch(e){$('resetError').textContent=e.message;$('resetError').hidden=false;}finally{$('resetSubmit').disabled=false;$('resetCancel').disabled=false;}});
+// Discard only the obsolete local draw state; real results now live on the server.
+try{localStorage.removeItem(key);}catch{}startScreen();try{if(sessionStorage.getItem('santa-account-view')==='1')restoreAccount();}catch{}
 // Four six-fold snow crystal designs. No circular particles.
 (() => {
   const canvas=$('snow'), toggle=$('snowToggle'), ctx=canvas.getContext('2d');
@@ -478,6 +426,8 @@ try{if(sessionStorage.getItem('santa-account-view')==='1')restoreAccount();}catc
     // The panel can move/resize during transitions and on narrow screens.
     // Clear its current screen rectangle, including any stroke at its boundary.
     const panel=$(view);
+    const drawing=['countdown','choose','result','done'].includes(view);
+    if(drawing){const page=document.querySelector('.page').getBoundingClientRect();ctx.clearRect(page.left-6,page.top-6,page.width+12,page.height+12);}
     const protectedElements=[panel,...document.querySelectorAll('.header, .hero, .footer, .admin, dialog[open]')];
     for(const el of protectedElements){
       if(!el||el.hidden)continue;
