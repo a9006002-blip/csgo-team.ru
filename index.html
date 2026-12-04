@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zW5wy/Yd+GEBHF4gswyn6RkdymYKwig3B2c0OmMopBE='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#23194b">
 <meta name="robots" content="noindex, nofollow">
@@ -163,7 +165,7 @@ option{background:#fff;color:#000}
 body{background:radial-gradient(ellipse at 15% 10%,#f8e9cf 0,transparent 38%),radial-gradient(ellipse at 90% 15%,#d8cde9 0,transparent 50%),linear-gradient(160deg,#f5f2fa,#e2daef);}
 .snow-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;display:block;}
 .snow-toggle{border:1px solid #23194b22;background:#ffffffb0;color:var(--ink-soft);font-size:12px;border-radius:999px;padding:5px 10px;margin-top:8px;}
-body[data-view="startScreen"] .page{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:18px;max-width:1060px;}
+body[data-view="startScreen"] .page{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;gap:18px;max-width:1060px;}
 body[data-view="startScreen"] .hero{display:none;}
 #startScreen{align-self:center;justify-self:center;width:100%;max-width:650px;padding:clamp(22px,4vw,42px);background:rgba(255,255,255,.86);box-shadow:0 24px 70px #30235015;}
 #startScreen h1{font-size:clamp(40px,7.5vw,68px);line-height:1.02;font-weight:900;letter-spacing:-.05em;margin:10px 0 14px;}
@@ -182,7 +184,7 @@ body[data-view="startScreen"] .footer{margin:0;}
 .account-form{display:grid;gap:12px;margin-top:16px}.account-form input{font:inherit;width:100%;border:1px solid #23194b30;border-radius:16px;padding:13px;background:white;color:var(--ink)}
 .account-form .label{margin:0}.account-form .actions{margin-top:0}.account-form .error{margin:0}.account-status{min-height:1.5em;font-size:14px;color:#2f7757;margin:8px 0 0}.account-status[data-error="true"]{color:#a53434}
 .wish-card{text-align:left;border:1px solid #e2aa4355;border-radius:18px;background:#fff9ed;padding:16px 20px;margin:0 auto 22px;max-width:550px}.wish-card .step{color:#906922}.wish-card p:last-child{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(16px,3.3vw,22px);color:var(--ink)}
-body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}.account-bottom button{min-height:42px}
+body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px}.account-bottom button{min-height:42px}
 
 .gift-links{border:0;padding:0;margin:22px 0 12px;min-width:0}.gift-links legend{padding:0;font-weight:750;font-size:15px}.gift-links .notice{margin:6px 0 12px}.link-row{display:flex;gap:8px;align-items:center;margin:8px 0}.link-row input{font:inherit;color:var(--ink);background:#fff;border:1px solid #23194b26;border-radius:13px;padding:12px;min-width:0;flex:1;width:100%;font-size:14px}.link-row input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.remove-link{min-height:44px;min-width:44px;padding:8px;font-size:20px;line-height:1}.add-link{min-height:42px;padding:9px 14px;font-size:13px}.no-links{display:flex;align-items:center;gap:9px;margin:14px 0;font-size:14px;color:var(--ink-soft);cursor:pointer}.no-links input{width:18px;height:18px;accent-color:#72568b}.result-links{display:grid;gap:8px;margin-top:14px}.result-links a{display:block;border:1px solid #e2aa4355;border-radius:12px;background:#fff;padding:10px 12px;color:var(--ink);font-size:14px;font-weight:650;overflow-wrap:anywhere;text-decoration:none}.result-links a:hover{text-decoration:underline}.wish-card #recipientWish{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(16px,3.3vw,22px);margin:0}.link-host{display:block;font-weight:400;font-size:12px;color:var(--ink-soft)}
 .remember-session{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-soft);line-height:1.4}.remember-session input{width:17px!important;height:17px!important;min-height:0!important;accent-color:var(--ink);flex-shrink:0}.account-navigation{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.account-navigation button{padding:10px 14px}.saved-gift{color:#246848;font-weight:700;font-size:13px;margin:0 0 16px}.home-status{margin:10px auto 0;max-width:400px;font-size:13px;color:#8c3651}@media(max-width:480px){.account-bottom{flex-wrap:wrap}.account-navigation{justify-content:flex-start}}
@@ -224,7 +226,7 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
         <path d="M25 43v12m-6-6h12M130 27v14m-7-7h14M130 103v10m-5-5h10" stroke-width="1.5"/>
       </g><circle cx="37" cy="116" r="2" fill="#C69843"/><circle cx="113" cy="17" r="1.5" fill="#C69843"/>
     </svg>
-    <p class="winter-kicker">А-Статус · Новый год 2027</p>
+    
     <h1>Тайный Санта</h1>
     <p class="winter-subtitle">Двенадцать участников. Двенадцать подарков.<br>И ни одного раскрытого секрета.</p>
     <div class="winter-divider" aria-hidden="true">✦</div>
@@ -237,7 +239,7 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
     <p class="step">Личный кабинет</p><h2 id="accountName">Мой подарок</h2>
     <p class="hint">Укажи конкретный подарок, который должен купить твой Тайный Санта. Если есть ссылка на товар, добавь её ниже. Во время жеребьёвки он увидит твой выбор.</p>
     <p class="saved-gift" id="savedGift" hidden>Подарок уже сохранён. Можешь изменить его и ссылки ниже.</p><form id="wishForm"><label class="label" for="wishInput">Мой подарок</label><textarea id="wishInput" maxlength="500" required placeholder="Название подарка, модель, цвет, размер…"></textarea><div class="meta"><span>Без адресов, телефонов и других личных данных.</span><span id="wishCount">0 / 500</span></div><fieldset class="gift-links" id="giftLinks"><legend>Ссылки на товар</legend><p class="notice">Добавь ссылки на выбранный подарок (до 5). Если ссылки нет, отметь «Без ссылок».</p><div id="linkFields"></div><button class="secondary add-link" type="button" id="addLink">+ Добавить ссылку</button><label class="no-links"><input type="checkbox" id="noLinks">Без ссылок</label></fieldset><button class="primary" id="saveWish" type="submit">Сохранить подарок</button><p class="account-status" id="wishStatus" role="status"></p></form>
-    <div class="account-bottom"><span class="notice">Можно вернуться и изменить подарок.</span><div class="account-navigation"><button class="secondary" id="accountHome" type="button">На главную</button><button class="secondary" id="logout" type="button">Выйти</button></div></div>
+    <div class="account-bottom"><div class="account-navigation"><button class="secondary" id="accountHome" type="button">На главную</button><button class="secondary" id="logout" type="button">Выйти</button></div></div>
   </section>
   <section class="card reveal" id="countdown" hidden>
     <p class="step" id="countStep">Приготовьтесь</p>
@@ -286,7 +288,7 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
   </section>
 
   <div class="admin" id="admin" hidden><button id="reset">Сбросить жеребьёвку</button></div>
-  <div class="footer">Сделано для <strong>школы «А-Статус»</strong> · 7 «А» класс</div>
+  
 </main>
 
 <dialog id="passwordDialog" aria-labelledby="passwordTitle">
@@ -321,6 +323,7 @@ const API='https://api.csgo-team.ru';
 let session=null, wishes=null, classLinks=null;
 async function request(action, login, password, wish, links, remember){
   let res; try{res=await fetch(API+'/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials:action==='class'?'omit':'include',body:JSON.stringify({action,login,password,wish,links,remember}),cache:'no-store'});}catch(e){throw Error('Не удалось связаться с сервером. Проверь интернет или сообщи организатору.');}
+  if(res.status===429)throw Error('Слишком много запросов. Попробуй чуть позже.');
   let data;try{data=await res.json();}catch(e){throw Error('Сервер пока не настроен или недоступен.');}
   if(!res.ok||!data.ok){const err=Error(data.error||'Не удалось выполнить запрос.');err.status=res.status;throw err;}return data;
 }
