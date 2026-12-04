@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x4AjP96uINOBMbq/lnvacGoBAz7TIvdmsA9R4wrXSC0='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XL1kTUUOwGielCBoCtYnExyVXkXS5+GIAhX1CEja91w='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#23194b">
@@ -361,7 +361,7 @@ function renderOrganizer(data){organizerEvent=data.event||null;$('organizerInfo'
 function enterAccount(data){if(!Number.isInteger(data.person)||data.person<0||data.person>n)throw Error('Аккаунт недоступен.');session={person:data.person};homeStatus();if(data.person===n){renderOrganizer(data);show('organizerScreen');}else{$('accountName').textContent=names[data.person]+' · Мой подарок';$('wishInput').value=data.wish||'';loadLinks(Array.isArray(data.links)?data.links:[],data.linksChosen===true);updateWishCount();markSaved(!!data.wish);lockForm(!!data.locked);$('assignedCard').hidden=!data.locked;$('assignedName').textContent=data.target?names[data.target.person]:'Результат пока скрыт';$('assignedWish').textContent=data.target?(data.target.wish||'Подарок не указан.'):'Имя появится после твоего вызова в классе.';appendLinks($('assignedLinks'),data.target?.links||[]);setWishStatus('');show('accountScreen');}try{sessionStorage.setItem('santa-account-view','1');}catch{}}
 function openLogin(message=''){$('accountForm').reset();$('accountError').textContent=message;$('accountError').hidden=!message;if(!$('accountDialog').open)$('accountDialog').showModal();}
 function leaveAccount(){session=null;locked=false;lockForm(false);$('assignedCard').hidden=true;$('assignedName').textContent='';$('assignedWish').textContent='';$('assignedLinks').replaceChildren();$('organizerRows').replaceChildren();organizerEvent=null;$('wishInput').value='';loadLinks([],false);markSaved(false);setWishStatus('');try{sessionStorage.removeItem('santa-account-view');}catch{}startScreen();}
-async function restoreAccount(){if(view!=='startScreen'||$('accountButton').disabled)return;const btn=$('accountButton');btn.disabled=true;$('startButton').disabled=true;homeStatus('Проверяем сеанс…');try{const data=await request('me');enterAccount(data);}catch(e){homeStatus();if(e.status===401){try{sessionStorage.removeItem('santa-account-view');}catch{}openLogin();}else homeStatus(e.message);}finally{btn.disabled=false;$('startButton').disabled=false;}}
+async function restoreAccount(){if(view!=='startScreen'||$('accountButton').disabled)return;const btn=$('accountButton');btn.disabled=true;$('startButton').disabled=true;homeStatus();try{const data=await request('me');enterAccount(data);}catch(e){homeStatus();if(e.status===401){try{sessionStorage.removeItem('santa-account-view');}catch{}openLogin();}else homeStatus(e.message);}finally{btn.disabled=false;$('startButton').disabled=false;}}
 $('accountButton').addEventListener('click',restoreAccount);
 $('accountCancel').addEventListener('click',()=>$('accountDialog').close());
 $('accountDialog').addEventListener('close',()=>{$('accountPassword').value='';});
