@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ru">
 <head>
@@ -39,17 +38,9 @@ button:disabled{cursor:not-allowed;opacity:.55}
 button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [hidden]{display:none !important}
 
-.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.flake{
-  position:absolute;top:-10px;border-radius:50%;
-  background:rgba(255,255,255,.98);
-  box-shadow:0 0 2px #51416d55;
-  width:var(--size);height:var(--size);opacity:var(--opacity);
-  animation:fall linear infinite;
-  animation-duration:var(--time);animation-delay:var(--delay);
-  filter:blur(.1px);
-}
-@keyframes fall{to{transform:translate(var(--drift),110vh)}}
+
+
+
 
 .page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:22px 18px 42px}
 .header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
@@ -139,7 +130,7 @@ option{background:#fff;color:#000}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .snow{display:none}
+  
 }
 
 .start-form{max-width:380px;margin:22px auto 0;text-align:left;display:grid;gap:12px}
@@ -156,10 +147,46 @@ option{background:#fff;color:#000}
 .countdown-caption{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--ink-soft)}
 .reveal-in{animation:reveal-in .55s cubic-bezier(.16,1,.3,1) both}
 @keyframes reveal-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+
+
+/* Continuous vertical snowfall, distributed phases prevent gaps. */
+
+
+
+
+#startScreen{max-width:540px;margin:0 auto;padding:24px}
+#passwordDialog .start-form{margin:14px 0 0;max-width:none}
+#passwordDialog .actions{margin-top:4px}
+@media(prefers-reduced-motion:reduce){}
+
+/* Single centered welcome screen and a high-contrast, click-through snow layer. */
+body{background:radial-gradient(ellipse at 15% 10%,#f8e9cf 0,transparent 38%),radial-gradient(ellipse at 90% 15%,#d8cde9 0,transparent 50%),linear-gradient(160deg,#f5f2fa,#e2daef);}
+.snow-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;display:block;}
+.snow-toggle{border:1px solid #23194b22;background:#ffffffb0;color:var(--ink-soft);font-size:12px;border-radius:999px;padding:5px 10px;margin-top:8px;}
+body[data-view="startScreen"] .page{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:18px;max-width:1060px;}
+body[data-view="startScreen"] .hero{display:none;}
+#startScreen{align-self:center;justify-self:center;width:100%;max-width:650px;padding:clamp(22px,4vw,42px);background:rgba(255,255,255,.86);box-shadow:0 24px 70px #30235015;}
+#startScreen h1{font-size:clamp(40px,7.5vw,68px);line-height:1.02;font-weight:900;letter-spacing:-.05em;margin:10px 0 14px;}
+.winter-emblem{width:clamp(105px,21vw,155px);height:auto;display:block;margin:0 auto 16px;filter:drop-shadow(0 9px 10px #30235014);}
+.winter-kicker{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#906922;font-weight:800;margin:0;}
+.winter-subtitle{font-size:15px;color:var(--ink-soft);margin:0;}
+.winter-divider{display:flex;align-items:center;justify-content:center;gap:12px;color:#b58b42;margin:22px auto;}
+.winter-divider:before,.winter-divider:after{content:'';width:52px;height:1px;background:#c6984366;}
+#startButton{display:block;max-width:345px;margin:0 auto;min-height:58px;}
+body[data-view="startScreen"] .footer{margin:0;}
+@media(max-width:640px){body[data-view="startScreen"] .page{gap:12px;padding:14px 15px 20px}.header{flex-direction:row;align-items:center;gap:10px}.logo-chip{gap:8px;border-radius:15px;padding:7px 9px}.logo-chip img{width:40px;height:40px}.logo-title{font-size:12px}.logo-sub{font-size:10px;max-width:130px}.top-note{text-align:right}.top-note .small{display:none}.top-note .big{font-size:12px}.snow-toggle{margin-top:4px;white-space:nowrap}#startScreen{border-radius:23px;padding:25px 16px}.winter-divider{margin:18px auto}}
+
+
+#accountScreen{max-width:650px;margin:0 auto;text-align:left} #accountScreen .primary{margin-top:12px}
+.account-link{display:block;width:100%;max-width:345px;margin:12px auto 0;background:#fff9;color:var(--ink);border:1px solid #23194b22}
+.account-form{display:grid;gap:12px;margin-top:16px}.account-form input{font:inherit;width:100%;border:1px solid #23194b30;border-radius:16px;padding:13px;background:white;color:var(--ink)}
+.account-form .label{margin:0}.account-form .actions{margin-top:0}.account-form .error{margin:0}.account-status{min-height:1.5em;font-size:14px;color:#2f7757;margin:8px 0 0}.account-status[data-error="true"]{color:#a53434}
+.wish-card{text-align:left;border:1px solid #e2aa4355;border-radius:18px;background:#fff9ed;padding:16px 20px;margin:0 auto 22px;max-width:550px}.wish-card .step{color:#906922}.wish-card p:last-child{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(16px,3.3vw,22px);color:var(--ink)}
+body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}.account-bottom button{min-height:42px}
 </style>
 </head>
 <body>
-<div class="snow" id="snow" aria-hidden="true"></div>
+<canvas class="snow-canvas" id="snow" aria-hidden="true"></canvas>
 <main class="page">
   <header class="header">
     <div class="logo-chip">
@@ -172,6 +199,7 @@ option{background:#fff;color:#000}
     <div class="top-note">
       <span class="small">Новогодняя жеребьёвка</span>
       <span class="big">Тайный Санта</span>
+      <button type="button" id="snowToggle" class="snow-toggle" aria-pressed="true">❄ Снег: вкл.</button>
     </div>
   </header>
 
@@ -179,21 +207,35 @@ option{background:#fff;color:#000}
     <div class="hero-accent" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="tag">А-Статус · Новый год 2027</div>
     <h1>Тайный Санта</h1>
-    <p>Новогодняя жеребьёвка для 7 «А» класса.</p>
+    <p>Двенадцать участников. Двенадцать подарков.<br>И ни одного раскрытого секрета.</p>
   </section>
 
   <section class="card reveal" id="startScreen">
-    <p class="step">7 «А» · 12 участников</p>
-    <h2 id="startTitle">Всё готово к жеребьёвке</h2>
-    <p class="hint" id="startHint">Введите пароль, чтобы начать Тайного Санту.</p>
-    <form class="start-form" id="startForm" novalidate>
-      <label class="label" for="password">Пароль</label>
-      <input id="password" type="password" inputmode="numeric" autocomplete="off" placeholder="Введите пароль" maxlength="32" required>
-      <p class="error" id="passwordError" role="alert" hidden>Неверный пароль. Попробуй ещё раз.</p>
-      <button class="primary" id="startButton" type="submit">Начать жеребьёвку</button>
-    </form>
+    <svg class="winter-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+      <circle cx="80" cy="80" r="72" stroke="#B58B42" stroke-opacity=".28" stroke-dasharray="2 6"/>
+      <circle cx="80" cy="80" r="59" fill="#E2AA43" fill-opacity=".055" stroke="#B58B42" stroke-opacity=".2"/>
+      <g stroke="#C69843" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="42" y="75" width="76" height="48" rx="4" fill="#302350"/>
+        <rect x="37" y="60" width="86" height="16" rx="4" fill="#51416F"/>
+        <path d="M74 60V123M86 60V123M80 60C51 60 43 38 56 35C69 32 80 60 80 60ZM80 60C109 60 117 38 104 35C91 32 80 60 80 60Z"/>
+        <path d="M25 43v12m-6-6h12M130 27v14m-7-7h14M130 103v10m-5-5h10" stroke-width="1.5"/>
+      </g><circle cx="37" cy="116" r="2" fill="#C69843"/><circle cx="113" cy="17" r="1.5" fill="#C69843"/>
+    </svg>
+    <p class="winter-kicker">А-Статус · Новый год 2027</p>
+    <h1>Тайный Санта</h1>
+    <p class="winter-subtitle">Двенадцать участников. Двенадцать подарков.<br>И ни одного раскрытого секрета.</p>
+    <div class="winter-divider" aria-hidden="true">✦</div>
+    <p class="hint" id="startHint" hidden></p>
+    <button class="primary" id="startButton" type="button">Начать жеребьёвку</button>
+    <button class="secondary account-link" id="accountButton" type="button">Личный кабинет · Моё пожелание</button>
   </section>
 
+  <section class="card" id="accountScreen" hidden>
+    <p class="step">Личный кабинет</p><h2 id="accountName">Мой подарок</h2>
+    <p class="hint">Напиши, какой подарок ты хотел(а) бы получить. Пожелание увидит твой Тайный Санта во время жеребьёвки.</p>
+    <form id="wishForm"><label class="label" for="wishInput">Моё пожелание</label><textarea id="wishInput" maxlength="500" placeholder="Например, настольная игра или книга…"></textarea><div class="meta"><span>Без адресов, телефонов и других личных данных.</span><span id="wishCount">0 / 500</span></div><button class="primary" id="saveWish" type="submit">Сохранить пожелание</button><p class="account-status" id="wishStatus" role="status"></p></form>
+    <div class="account-bottom"><span class="notice">Можно вернуться и изменить пожелание.</span><button class="secondary" id="logout" type="button">Выйти</button></div>
+  </section>
   <section class="card reveal" id="countdown" hidden>
     <p class="step" id="countStep">Приготовьтесь</p>
     <h2 id="countTitle">Следующий участник</h2>
@@ -219,7 +261,7 @@ option{background:#fff;color:#000}
     <span class="envelope" aria-hidden="true">🎁</span>
     <h2>Ты даришь подарок:</h2>
     <div class="recipient" id="recipient" aria-live="polite"></div>
-    <p class="hint">Запомни это имя и не показывай экран другим.</p>
+    <div class="wish-card"><p class="step">Пожелание к подарку</p><p id="recipientWish"></p></div><p class="hint">Запомни имя и пожелание. Не показывай экран другим.</p>
     <button class="primary" id="hideGift">Скрыть результат и вызвать следующего</button>
   </section>
 
@@ -244,6 +286,17 @@ option{background:#fff;color:#000}
   <div class="footer">Сделано для <strong>школы «А-Статус»</strong> · 7 «А» класс</div>
 </main>
 
+<dialog id="passwordDialog" aria-labelledby="passwordTitle">
+  <h2 id="passwordTitle">Вход организатора</h2><p class="hint">Введите отдельный пароль организатора.</p>
+  <form class="start-form" id="startForm" novalidate>
+    <label class="label" for="password">Пароль</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Пароль организатора" maxlength="100" required>
+    <p class="error" id="passwordError" role="alert" hidden>Неверный пароль. Попробуй ещё раз.</p>
+    <div class="actions"><button class="secondary" id="passwordCancel" type="button">Отмена</button><button class="primary" type="submit">Продолжить</button></div>
+  </form>
+</dialog>
+
+<dialog id="accountDialog" aria-labelledby="accountTitle"><h2 id="accountTitle">Войти в личный кабинет</h2><p>Используй логин и пароль, которые выдал организатор.</p><form class="account-form" id="accountForm"><label class="label" for="login">Логин</label><input id="login" autocomplete="username" maxlength="40" required placeholder="Логин"><label class="label" for="accountPassword">Пароль</label><input id="accountPassword" type="password" autocomplete="current-password" maxlength="100" required placeholder="Пароль"><p class="error" id="accountError" role="alert" hidden></p><div class="actions"><button class="secondary" id="accountCancel" type="button">Отмена</button><button class="primary" id="accountSubmit" type="submit">Войти</button></div></form></dialog>
 <dialog id="confirmDialog">
   <h2 id="dialogTitle"></h2>
   <p id="dialogText"></p>
@@ -257,11 +310,26 @@ option{background:#fff;color:#000}
 'use strict';
 const $=id=>document.getElementById(id);
 const names=['Роман','Валерия','Арсений','Ибрагим','Адам','Феликс','Вероника','Елена','Давид','Камилла','Екатерина','Марк'];
-const key='astatus-7a-secret-santa-v4';
-const screens=['startScreen','countdown','choose','result','done','closed'];
+const key='astatus-7a-secret-santa-v10';
+const screens=['startScreen','accountScreen','countdown','choose','result','done','closed'];
 const n=names.length;
 let state=null, pending=null, storageWorks=true, view='', unlocked=false, frame=0;
-const PASSWORD='123';
+const API='https://api.csgo-team.ru';
+let session=null, wishes=null;
+async function request(action, login, password, wish){
+  let res; try{res=await fetch(API+'/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,login,password,wish}),cache:'no-store'});}catch(e){throw Error('Не удалось связаться с сервером. Проверь интернет или сообщи организатору.');}
+  let data;try{data=await res.json();}catch(e){throw Error('Сервер пока не настроен или недоступен.');}
+  if(!res.ok||!data.ok)throw Error(data.error||'Не удалось выполнить запрос.');return data;
+}
+function setWishStatus(message,error=false){$('wishStatus').textContent=message;$('wishStatus').dataset.error=String(error);}
+function updateWishCount(){$('wishCount').textContent=$('wishInput').value.length+' / 500';}
+$('accountButton').addEventListener('click',()=>{$('accountError').hidden=true;$('accountForm').reset();$('accountDialog').showModal();});
+$('accountCancel').addEventListener('click',()=>$('accountDialog').close());
+$('accountDialog').addEventListener('close',()=>{$('accountPassword').value='';});
+$('accountForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('accountSubmit');if(btn.disabled)return;btn.disabled=true;$('accountCancel').disabled=true;$('accountError').hidden=true;const login=$('login').value.trim().toLowerCase(),password=$('accountPassword').value;try{const data=await request('login',login,password);if(!$('accountDialog').open)return;if(!Number.isInteger(data.person)||data.person<0||data.person>=n)throw Error('Вход для участников недоступен.');session={login,password};$('accountName').textContent=names[data.person]+' · Мой подарок';$('wishInput').value=data.wish||'';updateWishCount();setWishStatus('');$('accountDialog').close();show('accountScreen');}catch(e){$('accountError').textContent=e.message;$('accountError').hidden=false;}finally{btn.disabled=false;$('accountCancel').disabled=false;}});
+$('wishInput').addEventListener('input',()=>{updateWishCount();setWishStatus('');});
+$('wishForm').addEventListener('submit',async e=>{e.preventDefault();if(!session||$('saveWish').disabled)return;const value=$('wishInput').value.trim();$('saveWish').disabled=true;$('logout').disabled=true;$('wishInput').disabled=true;setWishStatus('Сохраняем…');try{await request('save',session.login,session.password,value);$('wishInput').value=value;updateWishCount();setWishStatus('Пожелание сохранено. Его можно открыть с другого устройства.');}catch(e){setWishStatus(e.message,true);}finally{$('saveWish').disabled=false;$('logout').disabled=false;$('wishInput').disabled=false;}});
+$('logout').addEventListener('click',()=>{session=null;$('wishInput').value='';setWishStatus('');startScreen();});
 function randomInt(max){
   const a=new Uint32Array(1), limit=4294967296-(4294967296%max);
   do{crypto.getRandomValues(a)}while(a[0]>=limit);
@@ -274,22 +342,22 @@ function valid(s){return s&&permutation(s.pairs)&&s.pairs.every((v,i)=>v!==i)&&p
 function persist(){try{localStorage.setItem(key,JSON.stringify(state||{closed:true}));}catch(e){if(storageWorks){storageWorks=false;alert('Браузер не сохраняет прогресс. Не обновляй страницу до окончания жеребьёвки.');}}}
 function show(id){
   if(frame){cancelAnimationFrame(frame);frame=0;}
-  view=id;for(const s of screens)$(s).hidden=s!==id;
+  view=id;document.body.dataset.view=id;for(const s of screens)$(s).hidden=s!==id;
   $('admin').hidden=!['choose','done'].includes(id);
   const panel=$(id);panel.classList.remove('reveal-in');void panel.offsetWidth;panel.classList.add('reveal-in');
 }
 function startScreen(){
-  unlocked=false;
-  $('called').textContent='';$('recipient').textContent='';$('password').value='';$('passwordError').hidden=true;
+  unlocked=false;wishes=null;session=null;
+  $('called').textContent='';$('recipient').textContent='';$('recipientWish').textContent='';$('password').value='';$('passwordError').hidden=true;
   const resume=!!state;
-  $('startTitle').textContent=resume?'Продолжить жеребьёвку':'Всё готово к жеребьёвке';
-  $('startHint').textContent=resume?'Прогресс сохранён. Введи пароль, чтобы продолжить.':'Введите пароль, чтобы начать Тайного Санту.';
+  $('startHint').hidden=!resume;
+  $('startHint').textContent=resume?'Прогресс сохранён.':'';
   $('startButton').textContent=resume?'Продолжить':'Начать жеребьёвку';
   show('startScreen');
 }
 function countdown(){
   if(!unlocked||!state)return;
-  $('called').textContent='';$('recipient').textContent='';
+  $('called').textContent='';$('recipient').textContent='';$('recipientWish').textContent='';
   if(state.cursor>=n){choose();return;}
   $('countStep').textContent=state.cursor===0?'Начинаем жеребьёвку':'Следующий раунд';
   $('countTitle').textContent=state.cursor===0?'Первый участник':'Следующий участник';
@@ -308,15 +376,23 @@ function countdown(){
   }
   tick(begin);
 }
-$('startForm').addEventListener('submit',e=>{
-  e.preventDefault();if(view!=='startScreen')return;
-  if($('password').value!==PASSWORD){$('passwordError').hidden=false;$('password').focus();$('password').select();return;}
-  $('password').value='';$('passwordError').hidden=true;unlocked=true;
-  if(!state)start();else countdown();
+$('startButton').addEventListener('click',()=>{
+  if(view!=='startScreen')return;
+  $('password').value='';$('passwordError').hidden=true;
+  $('passwordDialog').showModal();$('password').focus();
+});
+$('passwordCancel').addEventListener('click',()=>$('passwordDialog').close());
+$('passwordDialog').addEventListener('close',()=>{$('password').value='';$('passwordError').hidden=true;});
+$('startForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(view!=='startScreen'||!$('passwordDialog').open)return;
+  const btn=$('startForm').querySelector('button[type="submit"]');if(btn.disabled)return;btn.disabled=true;$('passwordCancel').disabled=true;$('passwordError').hidden=true;
+  try{const data=await request('class','admin',$('password').value);if(!$('passwordDialog').open)return;if(!Array.isArray(data.wishes)||data.wishes.length!==n||!data.wishes.every(x=>typeof x==='string'))throw Error('Список пожеланий получен не полностью.');wishes=data.wishes;$('passwordDialog').close();unlocked=true;if(!state)start();else countdown();}
+  catch(e){$('passwordError').textContent=e.message;$('passwordError').hidden=false;$('password').focus();}
+  finally{btn.disabled=false;$('passwordCancel').disabled=false;}
 });
 $('password').addEventListener('input',()=>{$('passwordError').hidden=true;});
 function choose(){
-  $('recipient').textContent='';
+  $('recipient').textContent='';$('recipientWish').textContent='';
   if(!unlocked){startScreen();return;}
   if(!state){show('closed');return;}
   if(state.cursor===n){$('doneText').textContent='12 из 12 участников получили имя. Повторов и выбора самого себя нет.';show('done');return;}
@@ -331,7 +407,7 @@ function confirmAction(title,message,action){pending=action;$('dialogTitle').tex
 $('cancel').addEventListener('click',()=>{$('confirmDialog').close();pending=null;});
 $('confirmDialog').addEventListener('cancel',()=>{pending=null;});
 $('confirm').addEventListener('click',()=>{const fn=pending;pending=null;$('confirmDialog').close();if(fn)fn();});
-$('openGift').addEventListener('click',()=>{if(view!=='choose'||!state||state.cursor>=n)return;const i=state.order[state.cursor];$('recipient').textContent=names[state.pairs[i]];show('result');});
+$('openGift').addEventListener('click',()=>{if(view!=='choose'||!state||state.cursor>=n)return;const i=state.order[state.cursor];$('recipient').textContent=names[state.pairs[i]];$('recipientWish').textContent=wishes?.[state.pairs[i]]||'Пожелание не указано — можно выбрать сюрприз.';show('result');});
 $('hideGift').addEventListener('click',()=>{if(view!=='result'||!state||state.cursor>=n)return;state.cursor++;persist();countdown();});
 $('reset').addEventListener('click',()=>confirmAction('Начать заново?','Все прежние назначения будут заменены. Продолжай только если весь класс согласен на новую жеребьёвку.',()=>{state=null;persist();startScreen();}));
 $('finish').addEventListener('click',()=>confirmAction('Удалить результаты?','Убедись, что все запомнили свои имена. Восстановить результаты после удаления нельзя.',()=>{state=null;persist();choose();}));
@@ -340,18 +416,71 @@ let saved=null;
 try{saved=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}
 if(valid(saved))state=saved;
 startScreen();
-for(let i=0;i<42;i++){
-  const f=document.createElement('i');
-  f.className='flake';
-  f.style.left=((i*19)%100)+'%';
-  f.style.setProperty('--size',(2+(i%4)*1.5)+'px');
-  f.style.setProperty('--opacity',(.25+(i%4)*.12));
-  f.style.setProperty('--time',(10+(i%9)*1.5)+'s');
-  f.style.setProperty('--delay',(-i*.75)+'s');
-  f.style.setProperty('--drift',((i%2===0?1:-1)*(18+(i%5)*8))+'px');
-  $('snow').append(f);
-}
+// Four six-fold snow crystal designs. No circular particles.
+(() => {
+  const canvas=$('snow'), toggle=$('snowToggle'), ctx=canvas.getContext('2d');
+  if(!ctx){toggle.hidden=true;return;}
+  let w=0,h=0,particles=[],last=0,snowFrame=0,enabled=true;
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const TAU=Math.PI*2;
+  // Every crystal consists exclusively of line segments: six arms and branches.
+  const shapes=Array.from({length:4},(_,kind)=>{
+    const path=new Path2D();
+    for(let j=0;j<6;j++){
+      const a=j*TAU/6, ux=Math.cos(a),uy=Math.sin(a), vx=-uy,vy=ux;
+      const point=(r,t=0)=>[r*ux+t*vx,r*uy+t*vy];
+      const line=(r,t,r2,t2)=>{path.moveTo(...point(r,t));path.lineTo(...point(r2,t2));};
+      line(0,0,1,0);
+      for(const sign of [-1,1]){
+        if(kind===0){line(.56,0,.80,sign*.25);}
+        if(kind===1){line(.35,0,.55,sign*.22);line(.66,0,.90,sign*.23);}
+        if(kind===2){line(.46,0,.67,sign*.29);line(.67,sign*.29,.88,0);}
+        if(kind===3){line(.70,0,.96,sign*.22);line(.40,0,.42,sign*.25);line(.42,sign*.25,.62,sign*.34);}
+      }
+      if(kind===3){const next=a+TAU/6;path.moveTo(...point(.30));path.lineTo(.30*Math.cos(next),.30*Math.sin(next));}
+    }
+    return path;
+  });
+  function resize(){
+    w=window.innerWidth;h=window.innerHeight;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.max(34,Math.min(112,Math.round(w*h/12500)));
+    particles=Array.from({length:count},(_,i)=>({x:rand(0,w),y:((i+Math.random())/count)*h,r:rand(5.5,11.5),speed:rand(27,69),alpha:rand(.53,.94),kind:i%4,angle:rand(0,TAU)}));
+  }
+  function clearProtectedAreas(){
+    // The panel can move/resize during transitions and on narrow screens.
+    // Clear its current screen rectangle, including any stroke at its boundary.
+    const panel=$(view);
+    const protectedElements=[panel,...document.querySelectorAll('dialog[open]')];
+    for(const el of protectedElements){
+      if(!el||el.hidden)continue;
+      const b=el.getBoundingClientRect();
+      if(b.width&&b.height)ctx.clearRect(b.left-3,b.top-3,b.width+6,b.height+6);
+    }
+  }
+  function render(now){
+    if(!enabled)return;
+    const dt=last?Math.min((now-last)/1000,.06):0;last=now;
+    ctx.clearRect(0,0,w,h);
+    for(const p of particles){
+      p.y+=p.speed*dt;
+      if(p.y>h+p.r+3){p.y=-p.r-3;p.x=rand(0,w);}
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.scale(p.r,p.r);
+      ctx.globalAlpha=p.alpha;ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.strokeStyle='#9683b2';ctx.lineWidth=1.8/p.r;ctx.stroke(shapes[p.kind]);
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=.85/p.r;ctx.stroke(shapes[p.kind]);
+      ctx.restore();
+    }
+    clearProtectedAreas();
+    snowFrame=requestAnimationFrame(render);
+  }
+  toggle.addEventListener('click',()=>{
+    enabled=!enabled;toggle.setAttribute('aria-pressed',String(enabled));toggle.textContent=enabled?'❄ Снег: вкл.':'❄ Снег: выкл.';
+    if(enabled){last=0;snowFrame=requestAnimationFrame(render);}else{cancelAnimationFrame(snowFrame);ctx.clearRect(0,0,w,h);}
+  });
+  window.addEventListener('resize',resize);resize();snowFrame=requestAnimationFrame(render);
+})();
 </script>
 </body>
 </html>
-
