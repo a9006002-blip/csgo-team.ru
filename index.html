@@ -213,19 +213,9 @@ body[data-view="accountScreen"] .hero{display:none}.account-bottom{display:flex;
   </section>
 
   <section class="card reveal" id="startScreen">
-    <svg class="winter-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-      <circle cx="80" cy="80" r="72" stroke="#B58B42" stroke-opacity=".28" stroke-dasharray="2 6"/>
-      <circle cx="80" cy="80" r="59" fill="#E2AA43" fill-opacity=".055" stroke="#B58B42" stroke-opacity=".2"/>
-      <g stroke="#C69843" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
-        <rect x="42" y="75" width="76" height="48" rx="4" fill="#302350"/>
-        <rect x="37" y="60" width="86" height="16" rx="4" fill="#51416F"/>
-        <path d="M74 60V123M86 60V123M80 60C51 60 43 38 56 35C69 32 80 60 80 60ZM80 60C109 60 117 38 104 35C91 32 80 60 80 60Z"/>
-        <path d="M25 43v12m-6-6h12M130 27v14m-7-7h14M130 103v10m-5-5h10" stroke-width="1.5"/>
-      </g><circle cx="37" cy="116" r="2" fill="#C69843"/><circle cx="113" cy="17" r="1.5" fill="#C69843"/>
-    </svg>
-    <p class="winter-kicker">А-Статус · Новый год 2027</p>
+    <p class="winter-kicker">Новогодняя встреча · 7 «А»</p>
     <h1>Тайный Санта</h1>
-    <p class="winter-subtitle">Двенадцать участников. Двенадцать подарков.<br>И ни одного раскрытого секрета.</p>
+    <p class="winter-subtitle">Выбери свой подарок заранее.<br>Узнай, для кого станешь Тайным Сантой, в классе.</p>
     <div class="winter-divider" aria-hidden="true">✦</div>
     <p class="hint" id="startHint" hidden></p>
     <button class="primary" id="startButton" type="button">Начать жеребьёвку</button>
@@ -465,11 +455,11 @@ startScreen();
     // The panel can move/resize during transitions and on narrow screens.
     // Clear its current screen rectangle, including any stroke at its boundary.
     const panel=$(view);
-    const protectedElements=[panel,...document.querySelectorAll('dialog[open]')];
+    const protectedElements=[panel,...document.querySelectorAll('.header, .hero, .footer, .admin, dialog[open]')];
     for(const el of protectedElements){
-      if(!el||el.hidden)continue;
+      if(!el||el.hidden||!el.getClientRects().length)continue;
       const b=el.getBoundingClientRect();
-      if(b.width&&b.height)ctx.clearRect(b.left-3,b.top-3,b.width+6,b.height+6);
+      if(b.width&&b.height)ctx.clearRect(b.left-5,b.top-5,b.width+10,b.height+10);
     }
   }
   function render(now){
