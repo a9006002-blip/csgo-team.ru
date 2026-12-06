@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0vTSSX/TXDUQ1+tQVNby1LGFstm5bkIIJfbWf86Nk/4='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru https://api-backup.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TR3RNvu8rn2/c9P7R5UwDk5EQqFPv8halRAw/CYg8NU='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru https://api-backup.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#23194b">
@@ -338,20 +338,27 @@ const API_BACKUP='https://api-backup.csgo-team.ru';
 const API_PREF='santa-api-host-v1';
 const API_READS=new Set(['me','eventStatus']);
 const API_NETWORK_ERROR='Не удалось связаться с сервером. Проверь интернет или сообщи организатору.';
-let apiHost=API, apiPinned=false, apiStorage=true;
-try{const saved=localStorage.getItem(API_PREF);if(saved===API_BACKUP)apiHost=API_BACKUP;}catch{apiStorage=false;}
+let apiHost=API, apiPinned=false;
+try{if(localStorage.getItem(API_PREF)===API_BACKUP)apiHost=API_BACKUP;}catch{}
 let session=null, mode=null, real=null, organizerEvent=null, locked=false, eventBusy=false;
 async function apiFetch(host,body,read){
-  const controller=read?new AbortController():null;
-  const timer=controller?setTimeout(()=>controller.abort(),6000):null;
+  const controller=read&&typeof AbortController==='function'?new AbortController():null;
+  let timer=null;
   try{
-    const res=await fetch(host+'/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body,cache:'no-store',...(controller?{signal:controller.signal}:{})});
-    return {res,raw:res.status===429?'':await res.text()};
-  }catch{const e=Error(API_NETWORK_ERROR);e.network=true;throw e;}
-  finally{if(timer!==null)clearTimeout(timer);}
+    const work=(async()=>{
+      const res=await fetch(host+'/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body,cache:'no-store',...(controller?{signal:controller.signal}:{})});
+      return {res,raw:res.status===429?'':await res.text()};
+    })();
+    if(!read)return await work;
+    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{if(controller)controller.abort();reject(Error('timeout'));},15000);});
+    return await Promise.race([work,deadline]);
+  }catch(err){
+    console.warn('[Santa API] '+host+' — '+(err?.name==='AbortError'||err?.message==='timeout'?'timeout':'network error'));
+    const e=Error(API_NETWORK_ERROR);e.network=true;throw e;
+  }finally{if(timer!==null)clearTimeout(timer);}
 }
 async function apiRead(host,body){
-  try{return await apiFetch(host,body,true);}catch(e){if(!e.network)throw e;await new Promise(resolve=>setTimeout(resolve,350));return apiFetch(host,body,true);}
+  try{return await apiFetch(host,body,true);}catch(e){if(!e.network)throw e;await new Promise(resolve=>setTimeout(resolve,500));return apiFetch(host,body,true);}
 }
 function apiDecode(packet){
   const {res,raw}=packet;
@@ -361,27 +368,32 @@ function apiDecode(packet){
 }
 async function apiInitial(body){
   let packet;
-  try{packet=await apiRead(apiHost,body);}catch(e){
-    if(!e.network||!apiStorage)throw e;
+  try{packet=await apiFetch(apiHost,body,true);}catch(e){
+    if(!e.network)throw e;
     const alternate=apiHost===API?API_BACKUP:API;
-    packet=await apiRead(alternate,body);
-    // Host-only cookies cannot migrate. Never restore a stale account on the other host.
+    packet=await apiFetch(alternate,body,true);
+    // Never restore a different host's old account silently. Preserve host-only cookies.
     let existing=false;try{apiDecode(packet);existing=true;}catch(err){if(err.status!==401)throw err;}
     if(existing)apiDecode(await apiFetch(alternate,JSON.stringify({action:'logout'}),false));
-    try{localStorage.setItem(API_PREF,alternate);}catch{throw Error(API_NETWORK_ERROR);}
     apiHost=alternate;apiPinned=true;
+    try{localStorage.setItem(API_PREF,alternate);}catch{}
     const expired=Error('Сеанс закончился. Войди снова.');expired.status=401;throw expired;
   }
   apiPinned=true;return apiDecode(packet);
 }
 async function request(action, login, password, wish, links, remember, extra={}){
   const body=JSON.stringify({action,login,password,wish,links,remember,...extra});
-  if(!apiPinned&&action==='me')return apiInitial(body);
-  if(!apiPinned&&(action==='eventStart'||action==='login')){
-    try{await apiInitial(JSON.stringify({action:'me'}));}catch(e){if(e.status!==401)throw e;}
+  try{
+    if(!apiPinned&&action==='me')return await apiInitial(body);
+    if(!apiPinned&&(action==='eventStart'||action==='login')){
+      try{await apiInitial(JSON.stringify({action:'me'}));}catch(e){if(e.status!==401)throw e;}
+    }
+    // Never replay a mutation or switch hosts during an active account/draw.
+    return apiDecode(await (API_READS.has(action)?apiRead(apiHost,body):apiFetch(apiHost,body,false)));
+  }catch(e){
+    if(e.network&&!session&&!mode)apiPinned=false;
+    throw e;
   }
-  // Only read-only requests are retried. Never automatically repeat a mutation.
-  return apiDecode(await (API_READS.has(action)?apiRead(apiHost,body):apiFetch(apiHost,body,false)));
 }
 function setWishStatus(message,error=false){$('wishStatus').textContent=message;$('wishStatus').dataset.error=String(error);}
 function updateWishCount(){$('wishCount').textContent=$('wishInput').value.length+' / 500';}
@@ -403,7 +415,7 @@ function renderOrganizer(data){organizerEvent=data.event||null;$('organizerInfo'
 function enterAccount(data){if(!Number.isInteger(data.person)||data.person<0||data.person>n)throw Error('Аккаунт недоступен.');session={person:data.person};homeStatus();if(data.person===n){renderOrganizer(data);show('organizerScreen');}else{$('accountName').textContent=names[data.person]+' · Мой подарок';$('wishInput').value=data.wish||'';loadLinks(Array.isArray(data.links)?data.links:[],data.linksChosen===true);updateWishCount();markSaved(!!data.wish);lockForm(!!data.locked);$('assignedCard').hidden=!data.locked;$('assignedName').textContent=data.target?names[data.target.person]:'Результат пока скрыт';$('assignedWish').textContent=data.target?(data.target.wish||'Подарок не указан.'):'Имя появится после твоего вызова в классе.';appendLinks($('assignedLinks'),data.target?.links||[]);setWishStatus('');show('accountScreen');}try{sessionStorage.setItem('santa-account-view','1');}catch{}}
 function openLogin(message=''){$('accountForm').reset();$('accountError').textContent=message;$('accountError').hidden=!message;if(!$('accountDialog').open)$('accountDialog').showModal();}
 function leaveAccount(){session=null;locked=false;lockForm(false);$('assignedCard').hidden=true;$('assignedName').textContent='';$('assignedWish').textContent='';$('assignedLinks').replaceChildren();$('organizerRows').replaceChildren();organizerEvent=null;$('wishInput').value='';loadLinks([],false);markSaved(false);setWishStatus('');try{sessionStorage.removeItem('santa-account-view');}catch{}startScreen();}
-async function restoreAccount(){if(view!=='startScreen'||$('accountButton').disabled)return;const btn=$('accountButton');btn.disabled=true;$('startButton').disabled=true;homeStatus();try{const data=await request('me');enterAccount(data);}catch(e){homeStatus();if(e.status===401){try{sessionStorage.removeItem('santa-account-view');}catch{}openLogin();}else homeStatus(e.message);}finally{btn.disabled=false;$('startButton').disabled=false;}}
+async function restoreAccount(){if(view!=='startScreen'||$('accountButton').disabled)return;apiPinned=false;const btn=$('accountButton');btn.disabled=true;$('startButton').disabled=true;homeStatus();try{const data=await request('me');enterAccount(data);}catch(e){homeStatus();if(e.status===401){try{sessionStorage.removeItem('santa-account-view');}catch{}openLogin();}else homeStatus(e.message);}finally{btn.disabled=false;$('startButton').disabled=false;}}
 $('accountButton').addEventListener('click',restoreAccount);
 $('accountCancel').addEventListener('click',()=>$('accountDialog').close());
 $('accountDialog').addEventListener('close',()=>{$('accountPassword').value='';});
