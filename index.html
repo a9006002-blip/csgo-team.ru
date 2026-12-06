@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/KQVMZv5ihaPO++YYNZ223AK57LKYDf5L4sO1dbBtkk='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru https://api-backup.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qH7P9PffgLL5/FZqlkySJd7Vcd69l7qsUHy9ekgaRV8='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru https://api-backup.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#23194b">
@@ -338,48 +338,75 @@ const API_BACKUP='https://api-backup.csgo-team.ru';
 const API_PREF='santa-api-host-v1';
 const API_READS=new Set(['me','eventStatus']);
 const API_NETWORK_ERROR='Не удалось связаться с сервером. Проверь интернет или сообщи организатору.';
-let apiHost=API, apiPinned=false;
-try{if(localStorage.getItem(API_PREF)===API_BACKUP)apiHost=API_BACKUP;}catch{}
+let apiHost=API, apiTrustedHost=API, apiPinned=false;
+try{if(localStorage.getItem(API_PREF)===API_BACKUP)apiHost=apiTrustedHost=API_BACKUP;}catch{}
+const apiFormats=Object.create(null);
 let session=null, mode=null, real=null, organizerEvent=null, locked=false, eventBusy=false;
-async function apiFetch(host,body,read){
-  const controller=read&&typeof AbortController==='function'?new AbortController():null;
-  let timer=null;
+function apiRemember(host){apiTrustedHost=host;try{localStorage.setItem(API_PREF,host);}catch{}}
+function apiNetError(){const e=Error(API_NETWORK_ERROR);e.network=true;return e;}
+async function apiFetch(host,body,read,format,credentials='include'){
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  let timer;
   try{
     const work=(async()=>{
-      const res=await fetch(host+'/api',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'include',body,cache:'no-store',redirect:'error',...(controller?{signal:controller.signal}:{})});
-      return {res,raw:res.status===429?'':await res.text()};
+      const res=await fetch(host+'/api',{method:'POST',headers:{'Content-Type':format},credentials,body,cache:'no-store',redirect:'error',...(controller?{signal:controller.signal}:{})});
+      const raw=res.status===429?'':await res.text();
+      if([502,504].includes(res.status))throw Error('gateway');
+      if(res.status!==429){let data;try{data=JSON.parse(raw);}catch{throw Error('non-JSON response');}if(!data||typeof data.ok!=='boolean')throw Error('invalid API response');}
+      return {res,raw};
     })();
-    if(!read)return await work;
-    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{if(controller)controller.abort();reject(Error('timeout'));},20000);});
+    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{reject(Error('timeout'));if(controller)controller.abort();},read?15000:40000);});
     return await Promise.race([work,deadline]);
   }catch(err){
     console.warn('[Santa API] '+host+' — '+(err?.name==='AbortError'||err?.message==='timeout'?'timeout':'network error'));
-    const e=Error(API_NETWORK_ERROR);e.network=true;throw e;
-  }finally{if(timer!==null)clearTimeout(timer);}
+    throw apiNetError();
+  }finally{clearTimeout(timer);}
+}
+async function apiProbe(host,body,credentials='include'){
+  // Negotiate only on a read-only action; do not send passwords in a probe.
+  const plain='text/plain;charset=UTF-8', json='application/json';
+  let format=apiFormats[host]||plain;
+  let packet=await apiFetch(host,body,true,format,credentials);
+  if(format===plain&&packet.res.status===400){
+    let data;try{data=JSON.parse(packet.raw);}catch{}
+    if(data?.ok===false&&data.error==='Некорректный формат.'){
+      format=json;packet=await apiFetch(host,body,true,format,credentials);
+    }
+  }
+  if([200,401].includes(packet.res.status))apiFormats[host]=format;
+  return packet;
 }
 async function apiRead(host,body){
-  try{return await apiFetch(host,body,true);}catch(e){if(!e.network)throw e;await new Promise(resolve=>setTimeout(resolve,500));return apiFetch(host,body,true);}
+  try{return await apiProbe(host,body);}catch(e){if(!e.network)throw e;await new Promise(resolve=>setTimeout(resolve,600));return apiProbe(host,body);}
 }
 function apiDecode(packet){
   const {res,raw}=packet;
-  if(res.status===429)throw Error('Слишком много запросов. Попробуй чуть позже.');
-  let data;try{data=JSON.parse(raw);}catch{throw Error('Сервер пока не настроен или недоступен.');}
+  if(res.status===429){const e=Error('Слишком много запросов. Попробуй чуть позже.');e.status=429;throw e;}
+  const data=JSON.parse(raw);
   if(!res.ok||!data.ok){const err=Error(data.error||'Не удалось выполнить запрос.');err.status=res.status;throw err;}return data;
 }
+function apiSelect(body){
+  const preferred=apiTrustedHost, alternate=preferred===API?API_BACKUP:API;
+  // Hedge a slow connection with a cookie-free read-only probe. Never restore
+  // another host's old session, or send credentials to both hosts.
+  return new Promise((resolve,reject)=>{
+    let done=false,started=false,primaryError=null,backupError=null,timer;
+    function finish(host,packet){if(done)return;done=true;clearTimeout(timer);resolve({host,packet});}
+    function check(){if(!done&&primaryError&&backupError){done=true;clearTimeout(timer);reject(primaryError);}}
+    function backup(){if(done||started)return;started=true;
+      apiProbe(alternate,JSON.stringify({action:'me'}),'omit').then(packet=>{
+        if(packet.res.status!==401){try{apiDecode(packet);}catch(e){throw e;}throw apiNetError();}
+        finish(alternate,packet);
+      }).catch(e=>{backupError=e;check();});
+    }
+    timer=setTimeout(backup,2500);
+    apiProbe(preferred,body).then(packet=>finish(preferred,packet)).catch(e=>{primaryError=e;backup();check();});
+  });
+}
 async function apiInitial(body){
-  let packet;
-  try{packet=await apiFetch(apiHost,body,true);}catch(e){
-    if(!e.network)throw e;
-    const alternate=apiHost===API?API_BACKUP:API;
-    packet=await apiFetch(alternate,body,true);
-    // Never restore a different host's old account silently. Preserve host-only cookies.
-    let existing=false;try{apiDecode(packet);existing=true;}catch(err){if(err.status!==401)throw err;}
-    if(existing)apiDecode(await apiFetch(alternate,JSON.stringify({action:'logout'}),false));
-    apiHost=alternate;apiPinned=true;
-    try{localStorage.setItem(API_PREF,alternate);}catch{}
-    const expired=Error('Сеанс закончился. Войди снова.');expired.status=401;throw expired;
-  }
-  apiPinned=true;return apiDecode(packet);
+  const {host,packet}=await apiSelect(body);
+  apiHost=host;apiPinned=true;
+  return apiDecode(packet);
 }
 async function request(action, login, password, wish, links, remember, extra={}){
   const body=JSON.stringify({action,login,password,wish,links,remember,...extra});
@@ -388,10 +415,17 @@ async function request(action, login, password, wish, links, remember, extra={})
     if(!apiPinned&&(action==='eventStart'||action==='login')){
       try{await apiInitial(JSON.stringify({action:'me'}));}catch(e){if(e.status!==401)throw e;}
     }
-    // Never replay a mutation or switch hosts during an active account/draw.
-    return apiDecode(await (API_READS.has(action)?apiRead(apiHost,body):apiFetch(apiHost,body,false)));
+    // Read retries are pinned to the chosen host. Mutations are sent exactly once.
+    const read=API_READS.has(action);
+    const packet=read?await apiRead(apiHost,body):await apiFetch(apiHost,body,false,apiFormats[apiHost]||'application/json');
+    const data=apiDecode(packet);
+    if(action==='login'||(action==='eventStart'&&data.mode==='real'))apiRemember(apiHost);
+    return data;
   }catch(e){
     if(e.network&&!session&&!mode)apiPinned=false;
+    if(e.network&&!API_READS.has(action)&&!['login','eventStart'].includes(action)){
+      const uncertain=Error('Соединение прервалось. Результат запроса неизвестен. Перед повтором проверь состояние в личном кабинете.');uncertain.network=true;throw uncertain;
+    }
     throw e;
   }
 }
@@ -415,7 +449,7 @@ function renderOrganizer(data){organizerEvent=data.event||null;$('organizerInfo'
 function enterAccount(data){if(!Number.isInteger(data.person)||data.person<0||data.person>n)throw Error('Аккаунт недоступен.');session={person:data.person};homeStatus();if(data.person===n){renderOrganizer(data);show('organizerScreen');}else{$('accountName').textContent=names[data.person]+' · Мой подарок';$('wishInput').value=data.wish||'';loadLinks(Array.isArray(data.links)?data.links:[],data.linksChosen===true);updateWishCount();markSaved(!!data.wish);lockForm(!!data.locked);$('assignedCard').hidden=!data.locked;$('assignedName').textContent=data.target?names[data.target.person]:'Результат пока скрыт';$('assignedWish').textContent=data.target?(data.target.wish||'Подарок не указан.'):'Имя появится после твоего вызова в классе.';appendLinks($('assignedLinks'),data.target?.links||[]);setWishStatus('');show('accountScreen');}try{sessionStorage.setItem('santa-account-view','1');}catch{}}
 function openLogin(message=''){$('accountForm').reset();$('accountError').textContent=message;$('accountError').hidden=!message;if(!$('accountDialog').open)$('accountDialog').showModal();}
 function leaveAccount(){session=null;locked=false;lockForm(false);$('assignedCard').hidden=true;$('assignedName').textContent='';$('assignedWish').textContent='';$('assignedLinks').replaceChildren();$('organizerRows').replaceChildren();organizerEvent=null;$('wishInput').value='';loadLinks([],false);markSaved(false);setWishStatus('');try{sessionStorage.removeItem('santa-account-view');}catch{}startScreen();}
-async function restoreAccount(){if(view!=='startScreen'||$('accountButton').disabled)return;apiPinned=false;const btn=$('accountButton');btn.disabled=true;$('startButton').disabled=true;homeStatus();try{const data=await request('me');enterAccount(data);}catch(e){homeStatus();if(e.status===401){try{sessionStorage.removeItem('santa-account-view');}catch{}openLogin();}else homeStatus(e.message);}finally{btn.disabled=false;$('startButton').disabled=false;}}
+async function restoreAccount(){if(view!=='startScreen'||$('accountButton').disabled)return;const btn=$('accountButton');btn.disabled=true;$('startButton').disabled=true;homeStatus();try{const data=await request('me');enterAccount(data);}catch(e){homeStatus();if(e.status===401){try{sessionStorage.removeItem('santa-account-view');}catch{}openLogin();}else homeStatus(e.message);}finally{btn.disabled=false;$('startButton').disabled=false;}}
 $('accountButton').addEventListener('click',restoreAccount);
 $('accountCancel').addEventListener('click',()=>$('accountDialog').close());
 $('accountDialog').addEventListener('close',()=>{$('accountPassword').value='';});
