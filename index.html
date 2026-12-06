@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TR3RNvu8rn2/c9P7R5UwDk5EQqFPv8halRAw/CYg8NU='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru https://api-backup.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/KQVMZv5ihaPO++YYNZ223AK57LKYDf5L4sO1dbBtkk='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru https://api-backup.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#23194b">
@@ -346,11 +346,11 @@ async function apiFetch(host,body,read){
   let timer=null;
   try{
     const work=(async()=>{
-      const res=await fetch(host+'/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body,cache:'no-store',...(controller?{signal:controller.signal}:{})});
+      const res=await fetch(host+'/api',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'include',body,cache:'no-store',redirect:'error',...(controller?{signal:controller.signal}:{})});
       return {res,raw:res.status===429?'':await res.text()};
     })();
     if(!read)return await work;
-    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{if(controller)controller.abort();reject(Error('timeout'));},15000);});
+    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{if(controller)controller.abort();reject(Error('timeout'));},20000);});
     return await Promise.race([work,deadline]);
   }catch(err){
     console.warn('[Santa API] '+host+' — '+(err?.name==='AbortError'||err?.message==='timeout'?'timeout':'network error'));
