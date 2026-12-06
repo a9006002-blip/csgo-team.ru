@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qH7P9PffgLL5/FZqlkySJd7Vcd69l7qsUHy9ekgaRV8='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api.csgo-team.ru https://api-backup.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sqJWd5CJaF78s8ClA1HE7zvjJwjf6da+z/85v5GkTvA='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://api-mobile.csgo-team.ru https://api.csgo-team.ru https://api-backup.csgo-team.ru; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#23194b">
@@ -333,99 +333,72 @@ const key='astatus-7a-secret-santa-v10';
 const screens=['startScreen','accountScreen','organizerScreen','countdown','choose','result','done','closed'];
 const n=names.length;
 let state=null, pending=null, storageWorks=true, view='', unlocked=false, frame=0;
-const API='https://api.csgo-team.ru';
-const API_BACKUP='https://api-backup.csgo-team.ru';
-const API_PREF='santa-api-host-v1';
-const API_READS=new Set(['me','eventStatus']);
-const API_NETWORK_ERROR='Не удалось связаться с сервером. Проверь интернет или сообщи организатору.';
-let apiHost=API, apiTrustedHost=API, apiPinned=false;
-try{if(localStorage.getItem(API_PREF)===API_BACKUP)apiHost=apiTrustedHost=API_BACKUP;}catch{}
-const apiFormats=Object.create(null);
+const API_HOSTS=['https://api-mobile.csgo-team.ru','https://api.csgo-team.ru','https://api-backup.csgo-team.ru'];
+const API_PREF='santa-api-host-yandex-v1';
+const API_ERROR='Не удалось связаться с сервером. Проверь интернет или сообщи организатору.';
+let preferredHost=API_HOSTS[0], apiHost=null, apiNeedsLogin=false;
+try{const saved=localStorage.getItem(API_PREF);if(API_HOSTS.includes(saved))preferredHost=saved;}catch{}
 let session=null, mode=null, real=null, organizerEvent=null, locked=false, eventBusy=false;
-function apiRemember(host){apiTrustedHost=host;try{localStorage.setItem(API_PREF,host);}catch{}}
-function apiNetError(){const e=Error(API_NETWORK_ERROR);e.network=true;return e;}
-async function apiFetch(host,body,read,format,credentials='include'){
+function rememberHost(host){preferredHost=host;try{localStorage.setItem(API_PREF,host);}catch{}}
+function networkError(){const e=Error(API_ERROR);e.network=true;return e;}
+async function apiFetch(host,body,credentials='include',timeout=20000){
   const controller=typeof AbortController==='function'?new AbortController():null;
   let timer;
   try{
     const work=(async()=>{
-      const res=await fetch(host+'/api',{method:'POST',headers:{'Content-Type':format},credentials,body,cache:'no-store',redirect:'error',...(controller?{signal:controller.signal}:{})});
-      const raw=res.status===429?'':await res.text();
+      const res=await fetch(host+'/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials,body,cache:'no-store',redirect:'error',...(controller?{signal:controller.signal}:{})});
+      if(res.status===429)return {status:429,ok:false,data:null};
       if([502,504].includes(res.status))throw Error('gateway');
-      if(res.status!==429){let data;try{data=JSON.parse(raw);}catch{throw Error('non-JSON response');}if(!data||typeof data.ok!=='boolean')throw Error('invalid API response');}
-      return {res,raw};
+      const data=await res.json();
+      if(!data||typeof data.ok!=='boolean')throw Error('invalid response');
+      return {status:res.status,ok:res.ok,data};
     })();
-    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{reject(Error('timeout'));if(controller)controller.abort();},read?15000:40000);});
-    return await Promise.race([work,deadline]);
-  }catch(err){
-    console.warn('[Santa API] '+host+' — '+(err?.name==='AbortError'||err?.message==='timeout'?'timeout':'network error'));
-    throw apiNetError();
-  }finally{clearTimeout(timer);}
+    return await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>{reject(Error('timeout'));if(controller)controller.abort();},timeout);})]);
+  }catch(e){console.warn('[Santa API] '+host+' — '+(e?.message==='timeout'||e?.name==='AbortError'?'timeout':'network error'));throw networkError();}finally{clearTimeout(timer);}
 }
-async function apiProbe(host,body,credentials='include'){
-  // Negotiate only on a read-only action; do not send passwords in a probe.
-  const plain='text/plain;charset=UTF-8', json='application/json';
-  let format=apiFormats[host]||plain;
-  let packet=await apiFetch(host,body,true,format,credentials);
-  if(format===plain&&packet.res.status===400){
-    let data;try{data=JSON.parse(packet.raw);}catch{}
-    if(data?.ok===false&&data.error==='Некорректный формат.'){
-      format=json;packet=await apiFetch(host,body,true,format,credentials);
-    }
+function decodeAPI(packet){
+  if(packet.status===429){const e=Error('Слишком много запросов. Попробуй чуть позже.');e.status=429;throw e;}
+  if(!packet.ok||!packet.data.ok){const e=Error(packet.data.error||'Не удалось выполнить запрос.');e.status=packet.status;throw e;}
+  return packet.data;
+}
+// Prefer the last authenticated host; new visitors use Yandex first.
+// Alternate probes carry neither passwords nor cookies. A fallback requires fresh login.
+async function selectAPI(restore){
+  const body=JSON.stringify({action:'me'});
+  const hosts=[preferredHost,...API_HOSTS.filter(h=>h!==preferredHost)];
+  for(let i=0;i<hosts.length;i++){
+    const host=hosts[i];let packet;
+    try{packet=await apiFetch(host,body,i===0&&restore?'include':'omit',10000);}catch(e){if(e.network)continue;throw e;}
+    if(i!==0||!restore){if(packet.status!==401){decodeAPI(packet);throw networkError();}}
+    // A real application response, including 401 or rate limits, is not a transport failure.
+    apiHost=host;apiNeedsLogin=packet.status===401;return packet;
   }
-  if([200,401].includes(packet.res.status))apiFormats[host]=format;
-  return packet;
-}
-async function apiRead(host,body){
-  try{return await apiProbe(host,body);}catch(e){if(!e.network)throw e;await new Promise(resolve=>setTimeout(resolve,600));return apiProbe(host,body);}
-}
-function apiDecode(packet){
-  const {res,raw}=packet;
-  if(res.status===429){const e=Error('Слишком много запросов. Попробуй чуть позже.');e.status=429;throw e;}
-  const data=JSON.parse(raw);
-  if(!res.ok||!data.ok){const err=Error(data.error||'Не удалось выполнить запрос.');err.status=res.status;throw err;}return data;
-}
-function apiSelect(body){
-  const preferred=apiTrustedHost, alternate=preferred===API?API_BACKUP:API;
-  // Hedge a slow connection with a cookie-free read-only probe. Never restore
-  // another host's old session, or send credentials to both hosts.
-  return new Promise((resolve,reject)=>{
-    let done=false,started=false,primaryError=null,backupError=null,timer;
-    function finish(host,packet){if(done)return;done=true;clearTimeout(timer);resolve({host,packet});}
-    function check(){if(!done&&primaryError&&backupError){done=true;clearTimeout(timer);reject(primaryError);}}
-    function backup(){if(done||started)return;started=true;
-      apiProbe(alternate,JSON.stringify({action:'me'}),'omit').then(packet=>{
-        if(packet.res.status!==401){try{apiDecode(packet);}catch(e){throw e;}throw apiNetError();}
-        finish(alternate,packet);
-      }).catch(e=>{backupError=e;check();});
-    }
-    timer=setTimeout(backup,2500);
-    apiProbe(preferred,body).then(packet=>finish(preferred,packet)).catch(e=>{primaryError=e;backup();check();});
-  });
-}
-async function apiInitial(body){
-  const {host,packet}=await apiSelect(body);
-  apiHost=host;apiPinned=true;
-  return apiDecode(packet);
+  throw networkError();
 }
 async function request(action, login, password, wish, links, remember, extra={}){
   const body=JSON.stringify({action,login,password,wish,links,remember,...extra});
+  const read=action==='me'||action==='eventStatus';
   try{
-    if(!apiPinned&&action==='me')return await apiInitial(body);
-    if(!apiPinned&&(action==='eventStart'||action==='login')){
-      try{await apiInitial(JSON.stringify({action:'me'}));}catch(e){if(e.status!==401)throw e;}
+    if(!apiHost&&action==='me'){
+      const data=decodeAPI(await selectAPI(true));rememberHost(apiHost);return data;
     }
-    // Read retries are pinned to the chosen host. Mutations are sent exactly once.
-    const read=API_READS.has(action);
-    const packet=read?await apiRead(apiHost,body):await apiFetch(apiHost,body,false,apiFormats[apiHost]||'application/json');
-    const data=apiDecode(packet);
-    if(action==='login'||(action==='eventStart'&&data.mode==='real'))apiRemember(apiHost);
+    if(!apiHost&&(action==='login'||action==='eventStart'))await selectAPI(false);
+    if(!apiHost)throw networkError();
+    if(action==='me'&&apiNeedsLogin){const e=Error('Сеанс закончился. Войди снова.');e.status=401;throw e;}
+    // The selected host owns the HttpOnly cookie. Never replay a mutation or silently switch an authenticated session.
+    let packet;
+    try{packet=await apiFetch(apiHost,body,'include',read?20000:40000);}catch(e){
+      if(!read||!e.network)throw e;
+      packet=await apiFetch(apiHost,body,'include',20000);
+    }
+    const data=decodeAPI(packet);
+    if(action==='login'||(action==='eventStart'&&data.mode==='real'))apiNeedsLogin=false;
+    if(action==='logout')apiNeedsLogin=true;
+    if(action==='login'||action==='me'||action==='logout'||(action==='eventStart'&&data.mode==='real'))rememberHost(apiHost);
     return data;
   }catch(e){
-    if(e.network&&!session&&!mode)apiPinned=false;
-    if(e.network&&!API_READS.has(action)&&!['login','eventStart'].includes(action)){
-      const uncertain=Error('Соединение прервалось. Результат запроса неизвестен. Перед повтором проверь состояние в личном кабинете.');uncertain.network=true;throw uncertain;
-    }
+    if(e.network&&!session&&!mode)apiHost=null;
+    if(e.network&&!read){const uncertain=Error('Соединение прервалось. Результат запроса неизвестен. Перед повтором проверь состояние в личном кабинете.');uncertain.network=true;throw uncertain;}
     throw e;
   }
 }
